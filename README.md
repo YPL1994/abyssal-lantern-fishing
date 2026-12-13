@@ -15,8 +15,9 @@ No assets, no libraries, no network — everything is drawn and sounded in code.
 ## How to play
 
 You are the angler aboard the research vessel *Lantern*. One expedition day:
-**14 casts** to earn **2,400 coins** — or land the legendary abyssal species,
-the **Lantern Leviathan**, for an instant win. Deeper zones hold rarer, heavier,
+**14 casts** to earn **5,500 coins** — or land either legendary abyssal
+species (the **Lantern Leviathan** or the **Abyssal Dragon**) for an instant
+win. Deeper zones hold rarer, heavier,
 more valuable fish, but they fight harder and your line can snap.
 
 1. **Aim** the cast with the mouse or Left/Right.

@@ -597,7 +597,7 @@ function drawHelp(ctx, state) {
         'Every catch drains the lantern battery — dim light bites slower',
         '36 species codex · harbour orders pay bonuses · weather shifts each cast',
         'Gear shop between casts: keys 1-6, 5 tiers · P pause · M mute · R restart',
-        `Goal: earn ${GOAL_COINS} coins or land the Lantern Leviathan`,
+        `Goal: earn ${GOAL_COINS} coins or land a legendary abyssal species`,
       ];
   const x = 122, y = 118, w = 740, h = 484;
   ctx.fillStyle = 'rgba(6,32,58,0.97)'; rr(ctx, x, y, w, h, 18); ctx.fill();

@@ -3,7 +3,7 @@
 // Deterministic from the seeded RNG; shot presets freeze rich scenes for
 // screenshots (?shot=cover|reel|catch|shop&seed=20261213).
 
-import { CASTS_PER_DAY, GOAL_COINS, LEGENDARY_ID, ORDER_KINDS, PANEL_X, SURFACE_Y, UPGRADES, WEATHERS, upgradeCost, zoneForPower } from './config.js';
+import { CASTS_PER_DAY, GOAL_COINS, ORDER_KINDS, PANEL_X, SURFACE_Y, UPGRADES, WEATHERS, upgradeCost, zoneForPower } from './config.js';
 import { Rng } from './random.js';
 import { rollCatch, rollSpecies, speciesById } from './species.js';
 import { distToSegment, makeWorld, updateWorld } from './world.js';
@@ -144,13 +144,17 @@ export class Game {
         paid += Math.round(order.bonus * (1 + this.upgrades.sonar * 0.25));
       }
     }
-    // Refill every completed slot with a contract kind not already live.
+    // Refill completed slots sequentially: the used-id set starts with the
+    // still-live orders and grows with every kind assigned in this refill,
+    // so two slots completed by one catch can never refill with duplicates.
     if (paid > 0) {
+      const used = new Set(this.orders.filter((o) => !o.done).map((o) => o.id));
       this.orders = this.orders.map((order) => {
         if (!order.done) return order;
-        const next = ORDER_KINDS.find((k) => k.id !== order.id
-          && !this.orders.some((o) => o.id === k.id && !o.done));
-        return next ? { ...next, done: false } : order;
+        const next = ORDER_KINDS.find((k) => k.id !== order.id && !used.has(k.id));
+        if (!next) return order;
+        used.add(next.id);
+        return { ...next, done: false };
       });
     }
     return paid;
@@ -241,7 +245,7 @@ export class Game {
     this.hooked = null;
     this.lure = null;
     this.phase = 'catch';
-    this.sound.catchFanfare(h.species.id === LEGENDARY_ID);
+    this.sound.catchFanfare(h.species.rarity === 'legendary');
     this.status(`Caught ${h.catch.name}, ${h.catch.kg} kg, worth ${h.catch.value} coins. Catch number ${this.log.length}.`);
   }
 
@@ -256,8 +260,8 @@ export class Game {
   }
 
   afterCatch() {
-    if (this.lastCatch && this.lastCatch.speciesId === LEGENDARY_ID) {
-      this.finish(true, 'You landed the Lantern Leviathan — legend of the abyss!');
+    if (this.lastCatchSpecies && this.lastCatchSpecies.rarity === 'legendary') {
+      this.finish(true, `You landed the ${this.lastCatchSpecies.name} — legend of the abyss!`);
       return;
     }
     if (this.totalValue >= GOAL_COINS) {
@@ -275,7 +279,7 @@ export class Game {
     }
     this.phase = 'aim';
     this.power = 0;
-    this.say(`${this.castsLeft} casts left · day total ${this.totalValue} · shop keys 1-4`);
+    this.say(`${this.castsLeft} casts left · day total ${this.totalValue} · shop keys 1-6`);
   }
 
   finish(won, reason) {

@@ -123,7 +123,7 @@ export class Game {
     this.castZone = zoneForPower(this.power);
     const targetX = 360 + this.aim * 520;
     const targetY = (this.castZone.y0 + this.castZone.y1) / 2 + this.rng.range(-14, 14);
-    this.lure = { x: 290, y: 110, tx: targetX, ty: targetY, vx: 0, vy: 0, splashDone: false };
+    this.lure = { x: 290, y: 142, tx: targetX, ty: targetY, vx: 0, vy: 0, splashDone: false };
     this.lureDepth = 0;
     this.phase = 'sink';
     this.sound.cast();
@@ -253,7 +253,7 @@ export class Game {
       const l = this.lure;
       l.x += (l.tx - l.x) * Math.min(1, dt * 2.6);
       l.y += (l.ty - l.y) * Math.min(1, dt * 2.2);
-      this.lureDepth = Math.max(0, (l.y - SURFACE_Y) / (480 - SURFACE_Y)) * this.castZone.depth * 1.6;
+      this.lureDepth = Math.max(0, (l.y - SURFACE_Y) / (720 - SURFACE_Y)) * this.castZone.depth * 1.6;
       if (!l.splashDone && l.y > SURFACE_Y + 6) { l.splashDone = true; this.sound.splash(); }
       if (Math.abs(l.ty - l.y) < 4 && Math.abs(l.tx - l.x) < 6) {
         l.x = l.tx; l.y = l.ty;
@@ -306,7 +306,7 @@ export class Game {
     // Jellyfish on the line sting extra tension in.
     h.jellyTimer -= dt;
     for (const j of this.world.jellies) {
-      if (distToSegment(j.x, j.y, 268, 52, h.x, h.y) < j.r + 8 && h.jellyTimer <= 0) {
+      if (distToSegment(j.x, j.y, 268, 68, h.x, h.y) < j.r + 8 && h.jellyTimer <= 0) {
         h.tension += 13;
         h.jellyTimer = 1.4;
         this.say('Jellyfish on the line! Tension spikes!');
@@ -332,7 +332,7 @@ export class Game {
       }
     }
     h.x = Math.max(330, Math.min(PANEL_X - 190, h.x));
-    h.y = Math.max(SURFACE_Y + 40, Math.min(424, h.y));
+    h.y = Math.max(SURFACE_Y + 40, Math.min(624, h.y));
     h.depth = Math.max(0, h.depth);
 
     // Failure timers.
@@ -373,7 +373,7 @@ export class Game {
       this.phase = 'reel';
       this.hooked = {
         species, catch: { speciesId: species.id, name: species.name, rarity: species.rarity, kg: 16.4, value: 428 },
-        x: 595, y: 300, dir: 1, depth: 1840, startDepth: 2400,
+        x: 595, y: 476, dir: 1, depth: 1840, startDepth: 2400,
         stamina: 62, maxStamina: 140, tension: 51, reeling: true,
         surge: 'none', surgeTimer: 9, snapTimer: 0, slackTimer: 0, jellyTimer: 9,
       };
@@ -385,32 +385,32 @@ export class Game {
       this.phase = 'bite';
       this.biteWindow = 1.2;
       this.castZone = { id: 'twilight', name: 'TWILIGHT', range: '200-1000m', depth: 640 };
-      this.lure = { x: 640, y: 238 };
+      this.lure = { x: 640, y: 352 };
       this.lureDepth = 640;
       const species = speciesById('moon-jelly-eel');
       this.pendingSpecies = species;
-      this.biteFish = { species, x: 640 - species.size * 0.72, y: 244, dir: 1 };
+      this.biteFish = { species, x: 640 - species.size * 0.72, y: 358, dir: 1 };
       this.message = '';
     } else if (shot === 'catch') {
       seedLog(sampleLog, 757, 7);
       this.phase = 'catch';
       this.lastCatch = sampleLog[sampleLog.length - 1];
       this.lastCatchSpecies = speciesById('glass-viperfish');
-      this.lure = { x: 196, y: 352 };
+      this.lure = { x: 196, y: 512 };
       this.lureDepth = 2400;
       const species = speciesById('ember-angler');
-      this.biteFish = { species, x: 150, y: 356, dir: 1, scale: 0.9 };
+      this.biteFish = { species, x: 150, y: 516, dir: 1, scale: 0.9 };
     } else if (shot === 'shop') {
       // Between casts: aim + power zones, rich log, shop strip, lure dangling.
       seedLog(sampleLog, 486, 8);
       this.phase = 'aim';
       this.aim = 0.72;
-      this.message = 'Day worth 746 so far — upgrade, then cast deeper!';
+      this.message = 'Day worth 746 — cast deeper!';
       this.messageTimer = 99;
       const species = speciesById('lantern-leviathan');
       // Legendary silhouette cruising the MIDNIGHT band, clear of the
       // cast-power meter along the bottom edge.
-      this.biteFish = { species, x: 615, y: 322, dir: -1, scale: 0.82 };
+      this.biteFish = { species, x: 615, y: 498, dir: -1, scale: 0.82 };
     }
     this.status(`Screenshot scene: ${shot}.`);
   }

@@ -1,6 +1,6 @@
 // Screenshot driver: talks CDP over --remote-debugging-pipe (fd 3/4,
 // NUL-delimited JSON) to headless Chromium; captures each ?shot= scene
-// at exactly 1280x480 as JPEG. Local tooling, not shipped in game/.
+// at exactly 1280x720 as JPEG. Local tooling, not shipped in game/.
 import { spawn } from 'node:child_process';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -24,7 +24,7 @@ const chrome = spawn('/opt/hatch/bin/hatch-chromium-sandbox', [
   '--remote-debugging-pipe',
   '--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage',
   '--disable-gpu', '--no-first-run', '--hide-scrollbars',
-  '--force-device-scale-factor=1', '--window-size=1280,480',
+  '--force-device-scale-factor=1', '--window-size=1280,720',
   'about:blank',
 ], { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'] });
 let chromeErr = '';
@@ -75,7 +75,7 @@ try {
   });
   await send('Page.enable', {}, sessionId);
   await send('Emulation.setDeviceMetricsOverride', {
-    width: 1280, height: 480, deviceScaleFactor: 1, mobile: false,
+    width: 1280, height: 720, deviceScaleFactor: 1, mobile: false,
   }, sessionId);
 
   mkdirSync(join(here, 'screenshots'), { recursive: true });
@@ -90,7 +90,7 @@ try {
     console.log(name, title.result.value);
     const shotRes = await send('Page.captureScreenshot', {
       format: 'jpeg', quality, captureBeyondViewport: false,
-      clip: { x: 0, y: 0, width: 1280, height: 480, scale: 1 },
+      clip: { x: 0, y: 0, width: 1280, height: 720, scale: 1 },
     }, sessionId);
     const buf = Buffer.from(shotRes.data, 'base64');
     writeFileSync(join(here, 'screenshots', name), buf);

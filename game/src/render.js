@@ -163,45 +163,45 @@ function drawSkyAndVessel(ctx, state) {
   // Stars + moon.
   ctx.fillStyle = '#dff6ff';
   for (let i = 0; i < 46; i++) {
-    const sx = (i * 173) % PANEL_X, sy = 6 + ((i * 37) % 62);
+    const sx = (i * 173) % PANEL_X, sy = 6 + ((i * 37) % 96);
     ctx.globalAlpha = 0.35 + ((i * 13) % 10) / 16;
     ctx.fillRect(sx, sy, 2, 2);
   }
   ctx.globalAlpha = 1;
   ctx.fillStyle = '#fff6d8';
-  ctx.beginPath(); ctx.arc(716, 32, 20, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(716, 44, 22, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#0d2a55';
-  ctx.beginPath(); ctx.arc(727, 25, 17, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(728, 36, 19, 0, Math.PI * 2); ctx.fill();
 
   const bob = Math.sin(state.t * 1.6) * 2.2;
   // Lantern glow behind vessel.
-  const glow = ctx.createRadialGradient(196, 52 + bob, 4, 196, 52 + bob, 150);
+  const glow = ctx.createRadialGradient(196, 76 + bob, 4, 196, 76 + bob, 170);
   glow.addColorStop(0, 'rgba(255,196,64,0.55)');
   glow.addColorStop(1, 'rgba(255,196,64,0)');
-  ctx.fillStyle = glow; ctx.fillRect(30, -60, 340, 230);
+  ctx.fillStyle = glow; ctx.fillRect(20, -70, 360, 280);
 
   // Hull.
   ctx.fillStyle = '#7a3b16';
   ctx.beginPath();
-  ctx.moveTo(38, 78 + bob); ctx.lineTo(252, 78 + bob);
-  ctx.lineTo(226, 104 + bob); ctx.lineTo(74, 104 + bob);
+  ctx.moveTo(38, 110 + bob); ctx.lineTo(252, 110 + bob);
+  ctx.lineTo(226, 140 + bob); ctx.lineTo(74, 140 + bob);
   ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#a85a24'; ctx.fillRect(38, 72 + bob, 214, 9);
+  ctx.fillStyle = '#a85a24'; ctx.fillRect(38, 103 + bob, 214, 10);
   ctx.fillStyle = '#ffd166';
-  for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(88 + i * 42, 90 + bob, 6, 0, Math.PI * 2); ctx.fill(); }
+  for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(88 + i * 42, 124 + bob, 6, 0, Math.PI * 2); ctx.fill(); }
   // Cabin + mast lantern.
-  ctx.fillStyle = '#274b73'; rr(ctx, 62, 34 + bob, 74, 40, 6); ctx.fill();
-  ctx.fillStyle = '#ffe9a8'; rr(ctx, 74, 43 + bob, 22, 18, 3); ctx.fill(); rr(ctx, 104, 43 + bob, 22, 18, 3); ctx.fill();
+  ctx.fillStyle = '#274b73'; rr(ctx, 62, 58 + bob, 74, 46, 6); ctx.fill();
+  ctx.fillStyle = '#ffe9a8'; rr(ctx, 74, 68 + bob, 22, 20, 3); ctx.fill(); rr(ctx, 104, 68 + bob, 22, 20, 3); ctx.fill();
   ctx.strokeStyle = '#3a2410'; ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.moveTo(196, 74 + bob); ctx.lineTo(196, 18 + bob); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(196, 104 + bob); ctx.lineTo(196, 34 + bob); ctx.stroke();
   ctx.fillStyle = '#ffc93c';
-  ctx.beginPath(); ctx.arc(196, 24 + bob, 10, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(196, 42 + bob, 11, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#fff8dc';
-  ctx.beginPath(); ctx.arc(196, 24 + bob, 4.5, 0, Math.PI * 2); ctx.fill();
-  text(ctx, 'RV LANTERN', 108, 66 + bob, 13, '#bfefff', 'center', 800);
+  ctx.beginPath(); ctx.arc(196, 42 + bob, 5, 0, Math.PI * 2); ctx.fill();
+  text(ctx, 'RV LANTERN', 108, 96 + bob, 13, '#bfefff', 'center', 800);
 
   // Angler silhouette with bent rod.
-  const ax = 222, ay = 72 + bob;
+  const ax = 222, ay = 104 + bob;
   ctx.strokeStyle = '#0b1c30'; ctx.lineWidth = 7; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax - 4, ay - 26); ctx.stroke();          // legs/torso
   ctx.beginPath(); ctx.moveTo(ax - 4, ay - 22); ctx.lineTo(ax + 18, ay - 14); ctx.stroke(); // arm
@@ -229,7 +229,7 @@ function drawWater(ctx, state) {
     const rx = 300 + i * 115 + Math.sin(state.t * 0.6 + i) * 8;
     ctx.beginPath();
     ctx.moveTo(rx, SURFACE_Y); ctx.lineTo(rx + 34, SURFACE_Y);
-    ctx.lineTo(rx - 26, 196); ctx.lineTo(rx - 62, 196);
+    ctx.lineTo(rx - 26, 292); ctx.lineTo(rx - 62, 292);
     ctx.closePath(); ctx.fill();
   }
   ctx.restore();
@@ -256,12 +256,12 @@ function drawWater(ctx, state) {
   // Seabed rocks + glowing coral.
   ctx.fillStyle = '#0a1030';
   ctx.beginPath();
-  ctx.moveTo(0, 480);
-  for (let x = 0; x <= PANEL_X; x += 62) ctx.lineTo(x, 462 + Math.sin(x * 0.021) * 9);
-  ctx.lineTo(PANEL_X, 480); ctx.closePath(); ctx.fill();
+  ctx.moveTo(0, 720);
+  for (let x = 0; x <= PANEL_X; x += 62) ctx.lineTo(x, 694 + Math.sin(x * 0.021) * 10);
+  ctx.lineTo(PANEL_X, 720); ctx.closePath(); ctx.fill();
   const coral = ['#ff5e8a', '#2ee6c8', '#ffc93c', '#b06bff'];
   for (let i = 0; i < 14; i++) {
-    const cx = 36 + i * 68, cy = 466 + Math.sin(cx * 0.021) * 9;
+    const cx = 36 + i * 68, cy = 698 + Math.sin(cx * 0.021) * 10;
     ctx.strokeStyle = coral[i % coral.length]; ctx.lineWidth = 4; ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(cx, cy); ctx.lineTo(cx - 7, cy - 16);
@@ -356,19 +356,19 @@ function drawPanel(ctx, state) {
   ctx.strokeStyle = '#ffc93c'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(x + 1, 0); ctx.lineTo(x + 1, H); ctx.stroke();
 
-  text(ctx, 'CATCH LOG', x + 16, 26, 22, '#ffc93c', 'left', 900);
-  text(ctx, `${state.log.length} CAUGHT`, x + 280, 26, 19, '#7dffce', 'right', 900);
-  text(ctx, `DAY TOTAL  ${state.totalValue} coins`, x + 16, 54, 19, '#ffffff', 'left', 900);
-  text(ctx, `wallet ${state.coins} · casts left ${state.castsLeft}`, x + 16, 76, 14, '#9fd8f5', 'left', 700);
+  text(ctx, 'CATCH LOG', x + 16, 36, 24, '#ffc93c', 'left', 900);
+  text(ctx, `${state.log.length} CAUGHT`, x + 280, 36, 20, '#7dffce', 'right', 900);
+  text(ctx, `DAY TOTAL  ${state.totalValue} coins`, x + 16, 76, 20, '#ffffff', 'left', 900);
+  text(ctx, `wallet ${state.coins} · casts left ${state.castsLeft}`, x + 16, 104, 15, '#9fd8f5', 'left', 700);
 
   // Last five counted catches.
   const rows = state.log.slice(-5);
-  if (rows.length === 0) text(ctx, 'No catches yet — cast deep!', x + 16, 108, 15, '#9fd8f5');
+  if (rows.length === 0) text(ctx, 'No catches yet — cast deep!', x + 16, 150, 16, '#9fd8f5');
   rows.forEach((entry, i) => {
-    const y = 102 + i * 30;
+    const y = 146 + i * 46;
     const style = RARITY_STYLE[entry.rarity];
     ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.10)';
-    rr(ctx, x + 10, y - 13, 276, 27, 6); ctx.fill();
+    rr(ctx, x + 10, y - 18, 276, 38, 7); ctx.fill();
     ctx.fillStyle = style.color;
     ctx.beginPath(); ctx.arc(x + 24, y, 6, 0, Math.PI * 2); ctx.fill();
     text(ctx, entry.name, x + 38, y, 15, '#ffffff', 'left', 800);
@@ -376,7 +376,7 @@ function drawPanel(ctx, state) {
   });
 
   // Goal progress.
-  const gy = 262;
+  const gy = 398;
   text(ctx, `EXPEDITION GOAL ${GOAL_COINS}`, x + 16, gy, 14, '#9fd8f5', 'left', 900);
   ctx.fillStyle = 'rgba(255,255,255,0.14)'; rr(ctx, x + 16, gy + 12, 264, 13, 6); ctx.fill();
   ctx.fillStyle = '#2ee6c8';
@@ -384,54 +384,54 @@ function drawPanel(ctx, state) {
   if (frac > 0) { rr(ctx, x + 16, gy + 12, Math.max(13, 264 * frac), 13, 6); ctx.fill(); }
 
   // Shop strip: four upgrades, keys 1-4 or click (between casts).
-  text(ctx, 'SHOP — keys 1-4', x + 16, 306, 19, '#ffc93c', 'left', 900);
+  text(ctx, 'SHOP — keys 1-4', x + 16, 462, 21, '#ffc93c', 'left', 900);
   state.shopRects = [];
   UPGRADES.forEach((up, i) => {
-    const y = 322 + i * 38;
+    const y = 486 + i * 56;
     const level = state.upgrades[up.id];
     const maxed = level >= up.max;
     const cost = maxed ? null : upgradeCost(up, level);
     const afford = !maxed && state.coins >= cost;
     ctx.fillStyle = afford ? 'rgba(46,230,200,0.16)' : 'rgba(255,255,255,0.06)';
-    rr(ctx, x + 10, y, 276, 34, 7); ctx.fill();
+    rr(ctx, x + 10, y, 276, 48, 8); ctx.fill();
     ctx.strokeStyle = afford ? '#2ee6c8' : 'rgba(160,200,230,0.35)'; ctx.lineWidth = 1.6;
-    rr(ctx, x + 10, y, 276, 34, 7); ctx.stroke();
-    ctx.fillStyle = '#ffc93c'; rr(ctx, x + 18, y + 6, 22, 22, 5); ctx.fill();
-    text(ctx, up.key, x + 29, y + 17, 15, '#241a00', 'center', 900);
-    text(ctx, up.name, x + 50, y + 12, 15, '#ffffff', 'left', 900);
-    text(ctx, up.desc, x + 50, y + 26, 11.5, '#9fd8f5', 'left', 600);
+    rr(ctx, x + 10, y, 276, 48, 8); ctx.stroke();
+    ctx.fillStyle = '#ffc93c'; rr(ctx, x + 18, y + 11, 26, 26, 6); ctx.fill();
+    text(ctx, up.key, x + 31, y + 24, 16, '#241a00', 'center', 900);
+    text(ctx, up.name, x + 56, y + 17, 16, '#ffffff', 'left', 900);
+    text(ctx, up.desc, x + 56, y + 36, 12, '#9fd8f5', 'left', 600);
     for (let p = 0; p < up.max; p++) {
       ctx.fillStyle = p < level ? '#2ee6c8' : 'rgba(255,255,255,0.22)';
-      ctx.beginPath(); ctx.arc(x + 196 + p * 16, y + 17, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + 196 + p * 16, y + 24, 6, 0, Math.PI * 2); ctx.fill();
     }
-    text(ctx, maxed ? 'MAX' : `${cost}c`, x + 278, y + 17, 16, afford ? '#ffd166' : '#8aa8bf', 'right', 900);
-    state.shopRects.push({ id: up.id, x: x + 10, y, w: 276, h: 34 });
+    text(ctx, maxed ? 'MAX' : `${cost}c`, x + 278, y + 24, 17, afford ? '#ffd166' : '#8aa8bf', 'right', 900);
+    state.shopRects.push({ id: up.id, x: x + 10, y, w: 276, h: 48 });
   });
 }
 
 function drawHud(ctx, state) {
-  outlined(ctx, 'ABYSSAL LANTERN', 492, 30, 34, '#ffe9a8');
-  text(ctx, 'DEEP-SEA FISHING EXPEDITION', 492, 58, 14, '#bfefff', 'center', 800);
+  outlined(ctx, 'ABYSSAL LANTERN', 492, 38, 38, '#ffe9a8');
+  text(ctx, 'DEEP-SEA FISHING EXPEDITION', 492, 72, 15, '#bfefff', 'center', 800);
   // Depth readout pill, top centre-right of the water.
   const depth = state.hooked ? Math.round(state.hooked.depth)
     : state.lure && state.phase !== 'aim' && state.phase !== 'charge'
       ? Math.round(state.lureDepth) : null;
   if (depth !== null) {
-    ctx.fillStyle = 'rgba(2,18,38,0.72)'; rr(ctx, 742, 12, 224, 44, 10); ctx.fill();
-    ctx.strokeStyle = '#57c8ff'; ctx.lineWidth = 2; rr(ctx, 742, 12, 224, 44, 10); ctx.stroke();
-    text(ctx, `DEPTH ${depth}m`, 854, 34, 26, '#aef3ff', 'center', 900);
+    ctx.fillStyle = 'rgba(2,18,38,0.72)'; rr(ctx, 742, 16, 224, 50, 10); ctx.fill();
+    ctx.strokeStyle = '#57c8ff'; ctx.lineWidth = 2; rr(ctx, 742, 16, 224, 50, 10); ctx.stroke();
+    text(ctx, `DEPTH ${depth}m`, 854, 41, 27, '#aef3ff', 'center', 900);
   }
   if (state.message) {
     ctx.fillStyle = 'rgba(2,18,38,0.78)';
     const w = Math.min(700, 30 + state.message.length * 11);
-    rr(ctx, 492 - w / 2, 70, w, 36, 10); ctx.fill();
-    text(ctx, state.message, 492, 88, 19, '#ffffff', 'center', 900);
+    rr(ctx, 492 - w / 2, 88, w, 38, 10); ctx.fill();
+    text(ctx, state.message, 492, 107, 19, '#ffffff', 'center', 900);
   }
 }
 
 function drawPowerMeter(ctx, state) {
   if (state.phase !== 'aim' && state.phase !== 'charge') return;
-  const x = 330, y = 424, w = 620, h = 34;
+  const x = 330, y = 650, w = 620, h = 36;
   ctx.fillStyle = 'rgba(2,18,38,0.78)'; rr(ctx, x - 12, y - 30, w + 24, h + 44, 12); ctx.fill();
   text(ctx, state.phase === 'charge' ? 'CAST POWER — release to cast!' : 'HOLD SPACE / CLICK to charge cast · aim Left/Right',
        x + w / 2, y - 14, 17, '#ffe9a8', 'center', 900);
@@ -453,7 +453,7 @@ function drawPowerMeter(ctx, state) {
   // Aim marker on the water.
   const aimX = 360 + state.aim * 520;
   ctx.strokeStyle = 'rgba(255,233,138,0.8)'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 6]);
-  ctx.beginPath(); ctx.moveTo(aimX, SURFACE_Y + 4); ctx.lineTo(aimX, 150); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(aimX, SURFACE_Y + 4); ctx.lineTo(aimX, 196); ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle = '#ffe98a';
   ctx.beginPath(); ctx.moveTo(aimX, SURFACE_Y + 16); ctx.lineTo(aimX - 10, SURFACE_Y + 2); ctx.lineTo(aimX + 10, SURFACE_Y + 2); ctx.closePath(); ctx.fill();
@@ -462,7 +462,7 @@ function drawPowerMeter(ctx, state) {
 function drawTensionMeter(ctx, state) {
   if (state.phase !== 'reel' || !state.hooked) return;
   const h = state.hooked;
-  const x = 300, y = 428, w = 640, hh = 30;
+  const x = 300, y = 654, w = 640, hh = 32;
   ctx.fillStyle = 'rgba(2,18,38,0.82)'; rr(ctx, x - 14, y - 34, w + 28, hh + 50, 12); ctx.fill();
   text(ctx, 'TENSION — hold to reel, release to ease', x + w / 2, y - 17, 17, '#ffe9a8', 'center', 900);
   const grad = ctx.createLinearGradient(x, 0, x + w, 0);
@@ -497,7 +497,7 @@ function drawHooked(ctx, state) {
   ctx.font = `900 21px ${FONT}`;
   const w = ctx.measureText(label).width + 34;
   const lx = Math.max(10, Math.min(PANEL_X - w - 10, h.x - w / 2));
-  const ly = Math.max(112, h.y - size * 0.52 - 26);
+  const ly = Math.max(146, h.y - size * 0.52 - 26);
   ctx.fillStyle = 'rgba(2,18,38,0.85)'; rr(ctx, lx, ly, w, 36, 10); ctx.fill();
   ctx.strokeStyle = style.color; ctx.lineWidth = 2.5; rr(ctx, lx, ly, w, 36, 10); ctx.stroke();
   text(ctx, label, lx + w / 2, ly + 18, 21, style.color, 'center', 900);
@@ -527,32 +527,32 @@ function drawCatchCard(ctx, state) {
   const c = state.lastCatch;
   const style = RARITY_STYLE[c.rarity];
   ctx.fillStyle = 'rgba(2,10,26,0.45)'; ctx.fillRect(0, 0, PANEL_X, H);
-  const x = 252, y = 108, w = 480, h = 264;
+  const x = 232, y = 172, w = 520, h = 362;
   ctx.fillStyle = 'rgba(6,32,58,0.96)'; rr(ctx, x, y, w, h, 18); ctx.fill();
   ctx.strokeStyle = style.color; ctx.lineWidth = 4; rr(ctx, x, y, w, h, 18); ctx.stroke();
-  outlined(ctx, c.rarity === 'legendary' ? 'LEGENDARY CATCH!' : 'CAUGHT!', x + w / 2, y + 36, 36, '#ffe9a8');
+  outlined(ctx, c.rarity === 'legendary' ? 'LEGENDARY CATCH!' : 'CAUGHT!', x + w / 2, y + 50, 40, '#ffe9a8');
   const species = state.lastCatchSpecies;
-  if (species) drawFish(ctx, species, x + w / 2, y + 118, 190, 1, state.t);
-  text(ctx, c.name, x + w / 2, y + 182, 27, style.color, 'center', 900);
-  text(ctx, `${style.label} · ${c.kg} kg · +${c.value} coins`, x + w / 2, y + 214, 21, '#ffffff', 'center', 800);
-  text(ctx, `Catch #${state.log.length} counted · day total ${state.totalValue}`, x + w / 2, y + 242, 16, '#9fd8f5', 'center', 700);
+  if (species) drawFish(ctx, species, x + w / 2, y + 168, 224, 1, state.t);
+  text(ctx, c.name, x + w / 2, y + 252, 29, style.color, 'center', 900);
+  text(ctx, `${style.label} · ${c.kg} kg · +${c.value} coins`, x + w / 2, y + 292, 22, '#ffffff', 'center', 800);
+  text(ctx, `Catch #${state.log.length} counted · day total ${state.totalValue}`, x + w / 2, y + 328, 17, '#9fd8f5', 'center', 700);
 }
 
 function drawEndCard(ctx, state) {
   if (state.phase !== 'end') return;
   ctx.fillStyle = 'rgba(2,10,26,0.55)'; ctx.fillRect(0, 0, PANEL_X, H);
-  const x = 222, y = 84, w = 540, h = 312;
+  const x = 202, y = 150, w = 580, h = 420;
   ctx.fillStyle = 'rgba(6,32,58,0.97)'; rr(ctx, x, y, w, h, 18); ctx.fill();
   ctx.strokeStyle = state.won ? '#ffc93c' : '#57c8ff'; ctx.lineWidth = 4; rr(ctx, x, y, w, h, 18); ctx.stroke();
-  outlined(ctx, state.won ? 'EXPEDITION COMPLETE!' : 'DAY OVER', x + w / 2, y + 40, 34, state.won ? '#ffe9a8' : '#aef3ff');
-  text(ctx, state.endReason, x + w / 2, y + 78, 18, '#ffffff', 'center', 700);
-  text(ctx, `${state.log.length} fish caught · day worth ${state.totalValue} coins`, x + w / 2, y + 118, 23, '#7dffce', 'center', 900);
+  outlined(ctx, state.won ? 'EXPEDITION COMPLETE!' : 'DAY OVER', x + w / 2, y + 54, 36, state.won ? '#ffe9a8' : '#aef3ff');
+  text(ctx, state.endReason, x + w / 2, y + 102, 19, '#ffffff', 'center', 700);
+  text(ctx, `${state.log.length} fish caught · day worth ${state.totalValue} coins`, x + w / 2, y + 152, 24, '#7dffce', 'center', 900);
   const best = state.log.reduce((a, b) => (!a || b.value > a.value ? b : a), null);
-  if (best) text(ctx, `Best: ${best.name} ${best.kg}kg (+${best.value})`, x + w / 2, y + 152, 18, '#ffd166', 'center', 800);
+  if (best) text(ctx, `Best: ${best.name} ${best.kg}kg (+${best.value})`, x + w / 2, y + 196, 19, '#ffd166', 'center', 800);
   state.log.slice(-4).forEach((entry, i) => {
-    text(ctx, `${entry.name} — ${entry.kg}kg — +${entry.value}`, x + w / 2, y + 190 + i * 26, 16, '#cfe8f5', 'center', 700);
+    text(ctx, `${entry.name} — ${entry.kg}kg — +${entry.value}`, x + w / 2, y + 244 + i * 34, 17, '#cfe8f5', 'center', 700);
   });
-  outlined(ctx, 'Press R to sail again', x + w / 2, y + h - 28, 22, '#ffe98a');
+  outlined(ctx, 'Press R to sail again', x + w / 2, y + h - 38, 23, '#ffe98a');
 }
 
 function drawHelp(ctx, state) {
@@ -572,12 +572,12 @@ function drawHelp(ctx, state) {
         'Shop between casts: keys 1-4 · P pause · M mute · R restart',
         `Goal: earn ${GOAL_COINS} coins or land the Lantern Leviathan`,
       ];
-  const x = 142, y = 66, w = 700, h = 348;
+  const x = 122, y = 118, w = 740, h = 484;
   ctx.fillStyle = 'rgba(6,32,58,0.97)'; rr(ctx, x, y, w, h, 18); ctx.fill();
   ctx.strokeStyle = '#57c8ff'; ctx.lineWidth = 3; rr(ctx, x, y, w, h, 18); ctx.stroke();
   lines.forEach((line, i) => {
-    if (i === 0) outlined(ctx, line, x + w / 2, y + 42, 32, '#ffe9a8');
-    else if (line) text(ctx, line, x + w / 2, y + 84 + i * 30, 18, '#e8f6ff', 'center', 700);
+    if (i === 0) outlined(ctx, line, x + w / 2, y + 56, 34, '#ffe9a8');
+    else if (line) text(ctx, line, x + w / 2, y + 108 + i * 40, 19, '#e8f6ff', 'center', 700);
   });
 }
 
@@ -609,5 +609,5 @@ export function drawScene(ctx, state) {
   drawCatchCard(ctx, state);
   drawEndCard(ctx, state);
   drawHelp(ctx, state);
-  if (state.muted) text(ctx, 'MUTED (M)', 16, 466, 13, '#9fd8f5', 'left', 800);
+  if (state.muted) text(ctx, 'MUTED (M)', 16, 702, 13, '#9fd8f5', 'left', 800);
 }

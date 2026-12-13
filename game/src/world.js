@@ -26,7 +26,7 @@ export function makeWorld(rng) {
   for (let i = 0; i < 4; i++) {
     jellies.push({
       x: rng.range(240, PANEL_X - 140),
-      y: rng.range(230, 420),
+      y: rng.range(330, 620),
       r: rng.range(17, 27),
       phase: rng.range(0, Math.PI * 2),
       drift: rng.range(-4, 4),
@@ -36,7 +36,7 @@ export function makeWorld(rng) {
   for (let i = 0; i < 150; i++) {
     particles.push({
       x: rng.range(8, PANEL_X - 8),
-      y: rng.range(SURFACE_Y + 6, 474),
+      y: rng.range(SURFACE_Y + 6, 714),
       r: rng.range(0.8, 2.6),
       phase: rng.range(0, Math.PI * 2),
       hue: rng.pick(['#7dffce', '#57c8ff', '#ffd166', '#ff8aff']),
@@ -46,7 +46,7 @@ export function makeWorld(rng) {
   for (let i = 0; i < 26; i++) {
     bubbles.push({
       x: rng.range(30, PANEL_X - 30),
-      y: rng.range(SURFACE_Y + 10, 470),
+      y: rng.range(SURFACE_Y + 10, 710),
       r: rng.range(1.6, 4.2),
       speed: rng.range(9, 24),
     });
@@ -64,11 +64,11 @@ export function updateWorld(world, dt, t) {
     j.x += Math.sin(t * 0.35 + j.phase) * 7 * dt + j.drift * dt;
     j.y += Math.cos(t * 0.5 + j.phase) * 6 * dt;
     j.x = Math.max(90, Math.min(PANEL_X - 90, j.x));
-    j.y = Math.max(210, Math.min(438, j.y));
+    j.y = Math.max(300, Math.min(648, j.y));
   }
   for (const b of world.bubbles) {
     b.y -= b.speed * dt;
-    if (b.y < SURFACE_Y + 4) { b.y = 470; }
+    if (b.y < SURFACE_Y + 4) { b.y = 710; }
   }
 }
 

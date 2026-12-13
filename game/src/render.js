@@ -63,7 +63,7 @@ export function drawFish(ctx, species, x, y, size, dir, t, alpha = 1) {
   // Dorsal + pectoral fins.
   ctx.beginPath();
   ctx.moveTo(-size * 0.18, -size * 0.20);
-  ctx.quadraticCurveTo(size * 0.02, -size * 0.46, size * 0.22, -size * 0.18);
+  ctx.quadraticCurveTo(size * 0.02, -size * 0.38, size * 0.22, -size * 0.18);
   ctx.quadraticCurveTo(0, -size * 0.12, -size * 0.18, -size * 0.20);
   ctx.fill();
   ctx.beginPath();
@@ -169,9 +169,9 @@ function drawSkyAndVessel(ctx, state) {
   }
   ctx.globalAlpha = 1;
   ctx.fillStyle = '#fff6d8';
-  ctx.beginPath(); ctx.arc(905, 34, 21, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(716, 32, 20, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#0d2a55';
-  ctx.beginPath(); ctx.arc(916, 27, 18, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(727, 25, 17, 0, Math.PI * 2); ctx.fill();
 
   const bob = Math.sin(state.t * 1.6) * 2.2;
   // Lantern glow behind vessel.
@@ -250,8 +250,8 @@ function drawWater(ctx, state) {
       ctx.setLineDash([]);
     }
     ctx.fillStyle = 'rgba(2,18,38,0.55)';
-    rr(ctx, 10, z.y0 + 8, 168, 30, 7); ctx.fill();
-    text(ctx, `${z.name} ${z.range}`, 18, z.y0 + 23, 15, z.label, 'left', 900);
+    rr(ctx, 10, z.y0 + 8, 204, 30, 7); ctx.fill();
+    text(ctx, `${z.name} ${z.range}`, 18, z.y0 + 23, 14.5, z.label, 'left', 900);
   }
   // Seabed rocks + glowing coral.
   ctx.fillStyle = '#0a1030';
@@ -433,7 +433,7 @@ function drawPowerMeter(ctx, state) {
   if (state.phase !== 'aim' && state.phase !== 'charge') return;
   const x = 330, y = 424, w = 620, h = 34;
   ctx.fillStyle = 'rgba(2,18,38,0.78)'; rr(ctx, x - 12, y - 30, w + 24, h + 44, 12); ctx.fill();
-  text(ctx, state.phase === 'charge' ? 'CAST POWER — release to cast!' : 'HOLD SPACE / CLICK to charge cast · aim ◀ ▶',
+  text(ctx, state.phase === 'charge' ? 'CAST POWER — release to cast!' : 'HOLD SPACE / CLICK to charge cast · aim Left/Right',
        x + w / 2, y - 14, 17, '#ffe9a8', 'center', 900);
   // Zone segments on the power bar.
   const bounds = [0, 0.30, 0.55, 0.80, 1];
@@ -475,7 +475,7 @@ function drawTensionMeter(ctx, state) {
   text(ctx, 'SNAP!', x + w - 46, y + hh / 2, 14, '#ffffff', 'center', 900);
   const px = x + (h.tension / 100) * w;
   ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#06182e'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(px, y - 6); ctx.lineTo(px - 11, y - 20); ctx.lineTo(px + 11, y - 20); ctx.closePath();
+  ctx.beginPath(); ctx.moveTo(px, y - 3); ctx.lineTo(px - 8, y - 13); ctx.lineTo(px + 8, y - 13); ctx.closePath();
   ctx.fill(); ctx.stroke();
   ctx.fillRect(px - 3, y, 6, hh);
   // Fish stamina bar above the meter.
@@ -483,13 +483,13 @@ function drawTensionMeter(ctx, state) {
   ctx.fillStyle = 'rgba(255,255,255,0.18)'; rr(ctx, x, y - 52, w, 12, 6); ctx.fill();
   ctx.fillStyle = '#ff8aff';
   if (frac > 0) { rr(ctx, x, y - 52, Math.max(12, w * frac), 12, 6); ctx.fill(); }
-  text(ctx, 'FISH STAMINA', x + 4, y - 46, 11, '#ffffff', 'left', 900);
+  text(ctx, 'FISH STAMINA', x + w - 4, y - 46, 11, '#ffffff', 'right', 900);
 }
 
 function drawHooked(ctx, state) {
   const h = state.hooked;
   if (!h) return;
-  const size = h.species.size * 1.55;
+  const size = h.species.size * 1.38;
   drawFish(ctx, h.species, h.x, h.y, size, h.dir, state.t);
   // Species label above the fish — big enough for a thumbnail.
   const style = RARITY_STYLE[h.species.rarity];
@@ -562,7 +562,7 @@ function drawHelp(ctx, state) {
     ? ['PAUSED', '', 'Press P to resume · R to restart']
     : [
         'HOW TO FISH',
-        'Aim ◀ ▶ / mouse · hold SPACE to charge, release to cast',
+        'Aim Left/Right / mouse · hold SPACE to charge, release to cast',
         'Deeper power = deeper zone = rarer, richer fish',
         'When ! flashes, press SPACE to hook',
         'Hold to reel, release to ease — keep tension GREEN',
@@ -589,11 +589,16 @@ export function drawScene(ctx, state) {
              f.species.size * f.scale, f.dir, state.t, 0.92);
   }
   for (const j of state.world.jellies) drawJelly(ctx, j, state.t);
+  for (const z of ZONES) {
+    ctx.fillStyle = 'rgba(2,18,38,0.62)';
+    rr(ctx, 10, z.y0 + 8, 204, 30, 7); ctx.fill();
+    text(ctx, `${z.name} ${z.range}`, 18, z.y0 + 23, 14.5, z.label, 'left', 900);
+  }
   drawSkyAndVessel(ctx, state);
   drawLineAndLure(ctx, state);
   if (state.biteFish) {
     drawFish(ctx, state.biteFish.species, state.biteFish.x, state.biteFish.y,
-             state.biteFish.species.size * 1.35, state.biteFish.dir, state.t);
+             state.biteFish.species.size * (state.biteFish.scale || 1.35), state.biteFish.dir, state.t);
   }
   drawHooked(ctx, state);
   drawBite(ctx, state);

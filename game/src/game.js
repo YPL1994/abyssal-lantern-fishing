@@ -296,11 +296,11 @@ export class Game {
       this.sound.surge();
     } else if (h.surge === 'active' && h.surgeTimer <= 0) {
       h.surge = 'none';
-      h.surgeTimer = this.rng.range(2.4, 4.2) / fight;
+      h.surgeTimer = this.rng.range(1.9, 3.4) / fight;
     }
 
     // Tension dynamics.
-    let tensionRate = h.reeling ? 34 * reelPower : -46;
+    let tensionRate = h.reeling ? (30 + fight * 9) * reelPower : -46;
     if (h.surge === 'active') tensionRate += 42 * fight;
     if (h.surge === 'warn') tensionRate += 8;
     // Jellyfish on the line sting extra tension in.
@@ -320,7 +320,7 @@ export class Game {
       if (this.reelTickTimer <= 0) { this.reelTickTimer = 0.09; this.sound.reelTick(); }
       const rise = (inGreen ? 1 : 0.45) * reelPower;
       h.depth -= dt * 260 * rise / Math.max(0.6, fight * 0.8);
-      if (inGreen) h.stamina -= dt * 17 * reelPower;
+      if (inGreen) h.stamina -= dt * 12.5 * reelPower;
       h.x += (520 - h.x) * dt * 0.35;
       h.y += (SURFACE_Y + 46 - h.y) * dt * 0.16;
     } else {
@@ -373,7 +373,7 @@ export class Game {
       this.phase = 'reel';
       this.hooked = {
         species, catch: { speciesId: species.id, name: species.name, rarity: species.rarity, kg: 16.4, value: 428 },
-        x: 600, y: 322, dir: 1, depth: 1840, startDepth: 2400,
+        x: 595, y: 300, dir: 1, depth: 1840, startDepth: 2400,
         stamina: 62, maxStamina: 140, tension: 51, reeling: true,
         surge: 'none', surgeTimer: 9, snapTimer: 0, slackTimer: 0, jellyTimer: 9,
       };
@@ -396,10 +396,10 @@ export class Game {
       this.phase = 'catch';
       this.lastCatch = sampleLog[sampleLog.length - 1];
       this.lastCatchSpecies = speciesById('glass-viperfish');
-      this.lure = { x: 430, y: 330 };
+      this.lure = { x: 196, y: 352 };
       this.lureDepth = 2400;
       const species = speciesById('ember-angler');
-      this.biteFish = { species, x: 300, y: 348, dir: 1 };
+      this.biteFish = { species, x: 150, y: 356, dir: 1, scale: 0.9 };
     } else if (shot === 'shop') {
       // Between casts: aim + power zones, rich log, shop strip, lure dangling.
       seedLog(sampleLog, 486, 8);
@@ -410,7 +410,7 @@ export class Game {
       const species = speciesById('lantern-leviathan');
       // Legendary silhouette cruising the MIDNIGHT band, clear of the
       // cast-power meter along the bottom edge.
-      this.biteFish = { species, x: 640, y: 338, dir: -1 };
+      this.biteFish = { species, x: 615, y: 322, dir: -1, scale: 0.82 };
     }
     this.status(`Screenshot scene: ${shot}.`);
   }

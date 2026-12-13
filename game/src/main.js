@@ -16,6 +16,7 @@ const game = new Game(seedFromUrl(), sound, (msg) => { statusEl.textContent = ms
 
 const shot = shotFromUrl();
 if (shot) {
+  statusEl.style.display = 'none';   // canvas fills the 1280x480 frame exactly
   game.applyShot(shot);
   drawScene(ctx, game);
 } else {

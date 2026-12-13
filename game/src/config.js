@@ -10,7 +10,7 @@ export const SURFACE_Y = 96;         // waterline
 export const ROD_TIP = { x: 268, y: 52 };
 
 export const CASTS_PER_DAY = 14;
-export const GOAL_COINS = 1200;
+export const GOAL_COINS = 2400;
 export const LEGENDARY_ID = 'lantern-leviathan';
 
 // Four labeled depth zones. y0/y1 are stage pixels, depth is metres shown

@@ -18,7 +18,7 @@ export function makeWorld(rng) {
         dir: rng.chance(0.5) ? 1 : -1,
         speed: rng.range(9, 26),
         phase: rng.range(0, Math.PI * 2),
-        scale: rng.range(0.5, 0.85),
+        scale: rng.range(0.36, 0.6),
       });
     }
   }

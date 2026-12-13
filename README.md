@@ -1,12 +1,15 @@
-# ABYSSAL LANTERN — Deep-Sea Fishing Expedition
+# ABYSSAL LANTERN — 36 Species, 4 Depth Zones, Orders, Weather & Lantern-Battery Fishing
 
 [![make.fun · best-fishing-game-20261213-1200](https://make.fun/badge/best-fishing-game-20261213-1200.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 [![rank](https://make.fun/badge/best-fishing-game-20261213-1200/YPL1994/abyssal-lantern-fishing/rank.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 [![reward](https://make.fun/badge/best-fishing-game-20261213-1200/YPL1994/abyssal-lantern-fishing/reward.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 
 A complete deep-sea fishing game in plain static files: a lantern-lit research
-vessel, a glowing line through four labeled depth zones, twelve original
-species, a tension-reel fight, a counted catch log, and a between-casts shop.
+vessel, a glowing line through four labeled depth zones, **36 original species
+with a discovery codex**, a tension-reel fight, **per-cast weather and
+currents**, **three live harbour orders** paying bonuses, a **lantern battery
+every catch drains** (dim light bites slower and draws plainer fish), a
+counted catch log, and a **six-line, five-tier gear shop** between casts.
 No assets, no libraries, no network — everything is drawn and sounded in code.
 
 ## How to play
@@ -28,7 +31,7 @@ more valuable fish, but they fight harder and your line can snap.
    Tension pinned at max snaps the line; too much slack lets the fish escape.
    Jellyfish drifting into your line raise tension.
 5. Every catch is **counted in the CATCH LOG** with species, weight and value,
-   and the running day total. Between casts, spend coins in the **SHOP**.
+   and the running day total. Between casts, spend coins in the **GEAR SHOP** (keys 1-6).
 
 ## Controls
 
@@ -36,17 +39,22 @@ more valuable fish, but they fight harder and your line can snap.
 - Hold & release SPACE or mouse button — charge and cast
 - SPACE / click on **!** — hook
 - Hold / release SPACE or mouse button — reel / ease during the fight
-- 1 / 2 / 3 / 4 or click — buy shop upgrades between casts
+- 1-6 or click — buy gear tiers between casts
 - P — pause · H — help · M — mute · R — restart expedition
 
 ## Features
 
-- 12 original species across 4 depth zones (3 per zone), each with rarity,
+- 36 original species across 4 depth zones (9 per zone) with a codex counter, each with rarity,
   weight range, value and fight strength; a legendary abyssal prize.
 - Tension-meter reel fight with telegraphed surges, stamina, line-snap and
   slack-escape failure states, jellyfish line hazard.
-- Counted catch log with running total value; shop with 4 upgrades
-  (line strength, reel speed, lantern radius, bait quality).
+- Counted catch log with running total value; harbour orders (rare/deep/
+  heavy/new-species/epic contracts) pay bonuses, raised by sonar tiers.
+- Lantern battery: every landed catch drains charge (deeper/harder = more);
+  below 25% bites slow and rare fish stop glowing in — battery tiers refill.
+- Weather per cast (calm/breeze/current/storm/fog) shifts bite speed, lure
+  drift and fight tension, shown on a HUD chip.
+- Gear shop: 6 lines x 5 tiers (line, reel, lantern, bait, battery, sonar).
 - Expedition goal, win screen, end-of-day summary, restart.
 - Procedural WebAudio sounds (cast, splash, bite, reel clicks, catch chime);
   bioluminescent particles, zone gradients, lantern glow.

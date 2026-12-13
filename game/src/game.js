@@ -3,7 +3,7 @@
 // Deterministic from the seeded RNG; shot presets freeze rich scenes for
 // screenshots (?shot=cover|reel|catch|shop&seed=20261213).
 
-import { CASTS_PER_DAY, GOAL_COINS, LEGENDARY_ID, PANEL_X, SURFACE_Y, UPGRADES, upgradeCost, zoneForPower } from './config.js';
+import { CASTS_PER_DAY, GOAL_COINS, LEGENDARY_ID, ORDER_KINDS, PANEL_X, SURFACE_Y, UPGRADES, WEATHERS, upgradeCost, zoneForPower } from './config.js';
 import { Rng } from './random.js';
 import { rollCatch, rollSpecies, speciesById } from './species.js';
 import { distToSegment, makeWorld, updateWorld } from './world.js';
@@ -36,7 +36,15 @@ export class Game {
     this.coins = 0;
     this.totalValue = 0;
     this.castsLeft = CASTS_PER_DAY;
-    this.upgrades = { line: 0, reel: 0, lantern: 0, bait: 0 };
+    this.upgrades = { line: 0, reel: 0, lantern: 0, bait: 0, battery: 0, sonar: 0 };
+    // v2 systems: lantern battery (drained by every catch), species codex,
+    // per-cast weather/current, and three live harbour orders.
+    this.battery = 100;
+    this.codex = new Set();
+    this.newSpecies = false;
+    this.weather = WEATHERS[0];
+    this.orders = [0, 1, 3].map((i) => ({ ...ORDER_KINDS[i], done: false }));
+    this.orderBonus = 0;
     this.lastCatch = null;
     this.lastCatchSpecies = null;
     this.message = '';
@@ -106,8 +114,9 @@ export class Game {
     }
     this.coins -= cost;
     this.upgrades[id] += 1;
+    if (id === 'battery') this.battery = this.batteryMax();   // fresh cell = full charge
     this.sound.buy();
-    this.say(`${up.name} upgraded to level ${this.upgrades[id]} (${up.desc}).`);
+    this.say(`${up.name} tier ${this.upgrades[id]}/5 (${up.desc}).`);
   }
 
   togglePause() { this.paused = !this.paused; this.status(this.paused ? 'Paused. Press P to resume.' : 'Resumed.'); }
@@ -117,9 +126,40 @@ export class Game {
     this.status(this.muted ? 'Sound muted. Press M to unmute.' : 'Sound on.');
   }
 
+  batteryMax() { return 100 + this.upgrades.battery * 30; }
+  batteryFrac() { return Math.max(0, Math.min(1, this.battery / this.batteryMax())); }
+
+  // Harbour orders pay once each; sonar tiers raise every bonus.
+  checkOrders(species, caught, isNew) {
+    const rank = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 4 };
+    const deep = species.zone === 'midnight' || species.zone === 'abyssal';
+    const hit = {
+      rare: rank[species.rarity] >= 2, deep, heavy: caught.kg >= 8,
+      codex: isNew, epic: rank[species.rarity] >= 3,
+    };
+    let paid = 0;
+    for (const order of this.orders) {
+      if (!order.done && hit[order.id]) {
+        order.done = true;
+        paid += Math.round(order.bonus * (1 + this.upgrades.sonar * 0.25));
+      }
+    }
+    // Refill every completed slot with a contract kind not already live.
+    if (paid > 0) {
+      this.orders = this.orders.map((order) => {
+        if (!order.done) return order;
+        const next = ORDER_KINDS.find((k) => k.id !== order.id
+          && !this.orders.some((o) => o.id === k.id && !o.done));
+        return next ? { ...next, done: false } : order;
+      });
+    }
+    return paid;
+  }
+
   // ---- cast flow ----
   cast() {
     this.castsLeft -= 1;
+    this.weather = this.rng.pick(WEATHERS);
     this.castZone = zoneForPower(this.power);
     const targetX = 360 + this.aim * 520;
     const targetY = (this.castZone.y0 + this.castZone.y1) / 2 + this.rng.range(-14, 14);
@@ -133,8 +173,12 @@ export class Game {
   startWait() {
     this.phase = 'wait';
     const bait = this.upgrades.bait;
-    this.biteTimer = this.rng.range(1.6, 4.2) * (1 - bait * 0.18);
-    this.pendingSpecies = rollSpecies(this.rng, this.castZone.id, this.upgrades.lantern);
+    // Weather moves bite speed; a drained lantern (low battery) bites slower
+    // and draws plainer fish — the catch-drains-battery twist bites back.
+    const dim = this.batteryFrac() < 0.25 ? 1.45 : 1;
+    this.biteTimer = this.rng.range(1.6, 4.2) * (1 - bait * 0.13) * this.weather.bite * dim;
+    const glow = this.batteryFrac() < 0.25 ? 0 : this.upgrades.lantern;
+    this.pendingSpecies = rollSpecies(this.rng, this.castZone.id, glow);
     this.status('The lure glows in the dark. Wait for the bite…');
   }
 
@@ -185,8 +229,15 @@ export class Game {
     this.lastCatch = h.catch;
     this.lastCatchSpecies = h.species;
     this.log.push(h.catch);
-    this.coins += h.catch.value;
-    this.totalValue += h.catch.value;
+    // Twist: every landed catch drains the lantern battery (deeper and
+    // harder fights drain more); codex + orders pay on top of fish value.
+    const drain = Math.round(5 + h.species.fight * 4 + (h.species.zone === 'abyssal' ? 5 : 0));
+    this.battery = Math.max(0, this.battery - drain);
+    this.newSpecies = !this.codex.has(h.species.id);
+    this.codex.add(h.species.id);
+    this.orderBonus = this.checkOrders(h.species, h.catch, this.newSpecies);
+    this.coins += h.catch.value + this.orderBonus;
+    this.totalValue += h.catch.value + this.orderBonus;
     this.hooked = null;
     this.lure = null;
     this.phase = 'catch';
@@ -262,7 +313,8 @@ export class Game {
       }
     } else if (this.phase === 'wait' && this.lure) {
       this.lure.y += Math.sin(this.t * 2.2) * 6 * dt;
-      this.lure.x += Math.sin(this.t * 0.9) * 5 * dt;
+      this.lure.x += (Math.sin(this.t * 0.9) * 5 + this.weather.drift) * dt;
+      this.lure.x = Math.max(320, Math.min(PANEL_X - 120, this.lure.x));
       this.biteTimer -= dt;
       if (this.biteTimer <= 0) this.startBite();
     } else if (this.phase === 'bite') {
@@ -300,7 +352,7 @@ export class Game {
     }
 
     // Tension dynamics.
-    let tensionRate = h.reeling ? (30 + fight * 9) * reelPower : -46;
+    let tensionRate = (h.reeling ? (30 + fight * 9) * reelPower : -46) + this.weather.tension;
     if (h.surge === 'active') tensionRate += 42 * fight;
     if (h.surge === 'warn') tensionRate += 8;
     // Jellyfish on the line sting extra tension in.
@@ -363,7 +415,19 @@ export class Game {
       this.totalValue = entries.reduce((sum, e) => sum + e.value, 0);
       this.coins = coins;
       this.castsLeft = castsLeft;
-      this.upgrades = { line: 1, reel: 1, lantern: 2, bait: 1 };
+      this.upgrades = { line: 2, reel: 2, lantern: 3, bait: 1, battery: 2, sonar: 1 };
+      this.battery = 118;                       // of 160 max: visibly drained
+      this.codex = new Set(['sunscale-sardine', 'coral-dart', 'reef-glider', 'kelp-mimic',
+        'dusk-lanternfish', 'violet-hatchetfish', 'moon-jelly-eel', 'aurora-ribbonfish',
+        'ember-angler', 'glass-viperfish', 'starfall-oarfish', 'nebula-manta']);
+      this.weather = WEATHERS[2];               // CURRENT
+      this.orders = [
+        { ...ORDER_KINDS[0], done: true },
+        { ...ORDER_KINDS[1], done: false },
+        { ...ORDER_KINDS[3], done: false },
+      ];
+      this.orderBonus = 150;
+      this.newSpecies = true;
     };
 
     if (shot === 'cover') {

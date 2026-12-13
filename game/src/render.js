@@ -176,7 +176,7 @@ function drawSkyAndVessel(ctx, state) {
   const bob = Math.sin(state.t * 1.6) * 2.2;
   // Lantern glow behind vessel.
   const glow = ctx.createRadialGradient(196, 76 + bob, 4, 196, 76 + bob, 170);
-  glow.addColorStop(0, 'rgba(255,196,64,0.55)');
+  glow.addColorStop(0, `rgba(255,196,64,${0.18 + state.batteryFrac() * 0.42})`);
   glow.addColorStop(1, 'rgba(255,196,64,0)');
   ctx.fillStyle = glow; ctx.fillRect(20, -70, 360, 280);
 
@@ -356,62 +356,81 @@ function drawPanel(ctx, state) {
   ctx.strokeStyle = '#ffc93c'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(x + 1, 0); ctx.lineTo(x + 1, H); ctx.stroke();
 
-  text(ctx, 'CATCH LOG', x + 16, 36, 24, '#ffc93c', 'left', 900);
-  text(ctx, `${state.log.length} CAUGHT`, x + 280, 36, 20, '#7dffce', 'right', 900);
-  text(ctx, `DAY TOTAL  ${state.totalValue} coins`, x + 16, 76, 20, '#ffffff', 'left', 900);
-  text(ctx, `wallet ${state.coins} · casts left ${state.castsLeft}`, x + 16, 104, 15, '#9fd8f5', 'left', 700);
+  text(ctx, 'CATCH LOG', x + 16, 30, 23, '#ffc93c', 'left', 900);
+  text(ctx, `${state.log.length} CAUGHT`, x + 280, 30, 19, '#7dffce', 'right', 900);
+  text(ctx, `DAY TOTAL  ${state.totalValue} coins`, x + 16, 62, 19, '#ffffff', 'left', 900);
+  text(ctx, `wallet ${state.coins} · casts left ${state.castsLeft}`, x + 16, 86, 14, '#9fd8f5', 'left', 700);
+  // Codex progress + lantern battery (drained by every catch).
+  text(ctx, `CODEX ${state.codex.size}/36 SPECIES`, x + 16, 110, 15, '#d18cff', 'left', 900);
+  text(ctx, `🔋 ${Math.round(state.battery)}/${state.batteryMax()}`, x + 280, 110, 15,
+       state.batteryFrac() < 0.25 ? '#ff5e5e' : '#ffd166', 'right', 900);
+  ctx.fillStyle = 'rgba(255,255,255,0.14)'; rr(ctx, x + 16, 120, 264, 9, 4); ctx.fill();
+  ctx.fillStyle = state.batteryFrac() < 0.25 ? '#ff5e5e' : '#ffc93c';
+  if (state.batteryFrac() > 0) { rr(ctx, x + 16, 120, Math.max(9, 264 * state.batteryFrac()), 9, 4); ctx.fill(); }
 
   // Last five counted catches.
   const rows = state.log.slice(-5);
   if (rows.length === 0) text(ctx, 'No catches yet — cast deep!', x + 16, 150, 16, '#9fd8f5');
   rows.forEach((entry, i) => {
-    const y = 146 + i * 46;
+    const y = 152 + i * 38;
     const style = RARITY_STYLE[entry.rarity];
     ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.10)';
-    rr(ctx, x + 10, y - 18, 276, 38, 7); ctx.fill();
+    rr(ctx, x + 10, y - 15, 276, 32, 7); ctx.fill();
     ctx.fillStyle = style.color;
     ctx.beginPath(); ctx.arc(x + 24, y, 6, 0, Math.PI * 2); ctx.fill();
     text(ctx, entry.name, x + 38, y, 15, '#ffffff', 'left', 800);
     text(ctx, `${entry.kg}kg  +${entry.value}`, x + 278, y, 15, '#ffd166', 'right', 900);
   });
 
+  // Harbour orders: three live contracts with bonus values.
+  text(ctx, 'HARBOUR ORDERS', x + 16, 348, 15, '#7dffce', 'left', 900);
+  state.orders.forEach((order, i) => {
+    const y = 370 + i * 24;
+    text(ctx, order.done ? '✓' : '▸', x + 16, y, 15, order.done ? '#2ee66b' : '#ffd166', 'left', 900);
+    text(ctx, order.label, x + 36, y, 13.5, order.done ? '#7d9b8a' : '#ffffff', 'left', 700);
+    text(ctx, `+${Math.round(order.bonus * (1 + state.upgrades.sonar * 0.25))}`, x + 280, y, 14, '#ffd166', 'right', 900);
+  });
+
   // Goal progress.
-  const gy = 398;
+  const gy = 452;
   text(ctx, `EXPEDITION GOAL ${GOAL_COINS}`, x + 16, gy, 14, '#9fd8f5', 'left', 900);
-  ctx.fillStyle = 'rgba(255,255,255,0.14)'; rr(ctx, x + 16, gy + 12, 264, 13, 6); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.14)'; rr(ctx, x + 16, gy + 12, 264, 11, 5); ctx.fill();
   ctx.fillStyle = '#2ee6c8';
   const frac = Math.min(1, state.totalValue / GOAL_COINS);
-  if (frac > 0) { rr(ctx, x + 16, gy + 12, Math.max(13, 264 * frac), 13, 6); ctx.fill(); }
+  if (frac > 0) { rr(ctx, x + 16, gy + 12, Math.max(11, 264 * frac), 11, 5); ctx.fill(); }
 
-  // Shop strip: four upgrades, keys 1-4 or click (between casts).
-  text(ctx, 'SHOP — keys 1-4', x + 16, 462, 21, '#ffc93c', 'left', 900);
+  // Shop strip: six tiered gear lines, keys 1-6 or click (between casts).
+  text(ctx, 'GEAR SHOP — keys 1-6 · 5 tiers', x + 16, 492, 17, '#ffc93c', 'left', 900);
   state.shopRects = [];
   UPGRADES.forEach((up, i) => {
-    const y = 486 + i * 56;
+    const y = 506 + i * 35;
     const level = state.upgrades[up.id];
     const maxed = level >= up.max;
     const cost = maxed ? null : upgradeCost(up, level);
     const afford = !maxed && state.coins >= cost;
     ctx.fillStyle = afford ? 'rgba(46,230,200,0.16)' : 'rgba(255,255,255,0.06)';
-    rr(ctx, x + 10, y, 276, 48, 8); ctx.fill();
-    ctx.strokeStyle = afford ? '#2ee6c8' : 'rgba(160,200,230,0.35)'; ctx.lineWidth = 1.6;
-    rr(ctx, x + 10, y, 276, 48, 8); ctx.stroke();
-    ctx.fillStyle = '#ffc93c'; rr(ctx, x + 18, y + 11, 26, 26, 6); ctx.fill();
-    text(ctx, up.key, x + 31, y + 24, 16, '#241a00', 'center', 900);
-    text(ctx, up.name, x + 56, y + 17, 16, '#ffffff', 'left', 900);
-    text(ctx, up.desc, x + 56, y + 36, 12, '#9fd8f5', 'left', 600);
+    rr(ctx, x + 10, y, 276, 31, 7); ctx.fill();
+    ctx.strokeStyle = afford ? '#2ee6c8' : 'rgba(160,200,230,0.35)'; ctx.lineWidth = 1.4;
+    rr(ctx, x + 10, y, 276, 31, 7); ctx.stroke();
+    ctx.fillStyle = '#ffc93c'; rr(ctx, x + 16, y + 5, 21, 21, 5); ctx.fill();
+    text(ctx, up.key, x + 26, y + 16, 14, '#241a00', 'center', 900);
+    text(ctx, up.name, x + 46, y + 16, 14, '#ffffff', 'left', 900);
     for (let p = 0; p < up.max; p++) {
       ctx.fillStyle = p < level ? '#2ee6c8' : 'rgba(255,255,255,0.22)';
-      ctx.beginPath(); ctx.arc(x + 196 + p * 16, y + 24, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + 150 + p * 14, y + 16, 5, 0, Math.PI * 2); ctx.fill();
     }
-    text(ctx, maxed ? 'MAX' : `${cost}c`, x + 278, y + 24, 17, afford ? '#ffd166' : '#8aa8bf', 'right', 900);
-    state.shopRects.push({ id: up.id, x: x + 10, y, w: 276, h: 48 });
+    text(ctx, maxed ? 'MAX' : `${cost}c`, x + 278, y + 16, 15, afford ? '#ffd166' : '#8aa8bf', 'right', 900);
+    state.shopRects.push({ id: up.id, x: x + 10, y, w: 276, h: 31 });
   });
 }
 
 function drawHud(ctx, state) {
-  outlined(ctx, 'ABYSSAL LANTERN', 492, 38, 38, '#ffe9a8');
-  text(ctx, 'DEEP-SEA FISHING EXPEDITION', 492, 72, 15, '#bfefff', 'center', 800);
+  outlined(ctx, 'ABYSSAL LANTERN', 492, 34, 38, '#ffe9a8');
+  text(ctx, '36 SPECIES · 4 ZONES · ORDERS · WEATHER · BATTERY', 492, 66, 14.5, '#bfefff', 'center', 900);
+  // Weather/current chip for this cast (bite + drift + tension effects).
+  ctx.fillStyle = 'rgba(2,18,38,0.72)'; rr(ctx, 806, 78, 160, 30, 9); ctx.fill();
+  ctx.strokeStyle = '#2ee6c8'; ctx.lineWidth = 1.8; rr(ctx, 806, 78, 160, 30, 9); ctx.stroke();
+  text(ctx, `${state.weather.icon} ${state.weather.name}`, 886, 93, 16, '#7dffce', 'center', 900);
   // Depth readout pill, top centre-right of the water.
   const depth = state.hooked ? Math.round(state.hooked.depth)
     : state.lure && state.phase !== 'aim' && state.phase !== 'charge'
@@ -535,7 +554,13 @@ function drawCatchCard(ctx, state) {
   if (species) drawFish(ctx, species, x + w / 2, y + 168, 224, 1, state.t);
   text(ctx, c.name, x + w / 2, y + 252, 29, style.color, 'center', 900);
   text(ctx, `${style.label} · ${c.kg} kg · +${c.value} coins`, x + w / 2, y + 292, 22, '#ffffff', 'center', 800);
-  text(ctx, `Catch #${state.log.length} counted · day total ${state.totalValue}`, x + w / 2, y + 328, 17, '#9fd8f5', 'center', 700);
+  text(ctx, `Catch #${state.log.length} counted · day total ${state.totalValue}`, x + w / 2, y + 324, 17, '#9fd8f5', 'center', 700);
+  const extras = [
+    state.newSpecies ? `★ NEW — codex ${state.codex.size}/36` : `codex ${state.codex.size}/36`,
+    state.orderBonus > 0 ? `order +${state.orderBonus}` : null,
+    `🔋 ${Math.round(state.battery)}/${state.batteryMax()}`,
+  ].filter(Boolean).join('  ·  ');
+  text(ctx, extras, x + w / 2, y + 348, 16, '#ffd166', 'center', 900);
 }
 
 function drawEndCard(ctx, state) {
@@ -569,7 +594,9 @@ function drawHelp(ctx, state) {
         '⚠ SURGE spikes tension: ease off or the line snaps',
         'Too much slack and the fish escapes',
         'Jellyfish touching your line raise tension',
-        'Shop between casts: keys 1-4 · P pause · M mute · R restart',
+        'Every catch drains the lantern battery — dim light bites slower',
+        '36 species codex · harbour orders pay bonuses · weather shifts each cast',
+        'Gear shop between casts: keys 1-6, 5 tiers · P pause · M mute · R restart',
         `Goal: earn ${GOAL_COINS} coins or land the Lantern Leviathan`,
       ];
   const x = 122, y = 118, w = 740, h = 484;

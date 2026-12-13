@@ -73,6 +73,8 @@ window.addEventListener('keydown', (event) => {
   else if (key === '2') game.buy('reel');
   else if (key === '3') game.buy('lantern');
   else if (key === '4') game.buy('bait');
+  else if (key === '5') game.buy('battery');
+  else if (key === '6') game.buy('sonar');
   else if (key === 'p') game.togglePause();
   else if (key === 'h') game.toggleHelp();
   else if (key === 'm') game.toggleMute();

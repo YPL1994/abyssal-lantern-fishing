@@ -1,7 +1,8 @@
 # ABYSSAL LANTERN — Deep-Sea Fishing Expedition
 
-[![make.fun](https://img.shields.io/badge/make.fun-best--fishing--game--20261213--1200-teal)](https://make.fun/c/best-fishing-game-20261213-1200)
-[![rank](https://img.shields.io/badge/rank-YPL1994%2Fabyssal--lantern--fishing-amber)](https://make.fun/c/best-fishing-game-20261213-1200)
+[![make.fun · best-fishing-game-20261213-1200](https://make.fun/badge/best-fishing-game-20261213-1200.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
+[![rank](https://make.fun/badge/best-fishing-game-20261213-1200/YPL1994/abyssal-lantern-fishing/rank.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
+[![reward](https://make.fun/badge/best-fishing-game-20261213-1200/YPL1994/abyssal-lantern-fishing/reward.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 
 A complete deep-sea fishing game in plain static files: a lantern-lit research
 vessel, a glowing line through four labeled depth zones, twelve original

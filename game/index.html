@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABYSSAL LANTERN — Deep-Sea Fishing Expedition</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #04101f; height: 100%; overflow: hidden; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center;
+         font-family: "Segoe UI", system-ui, sans-serif; }
+  #stage { width: min(100vw, calc(100vh * 1280 / 480)); }
+  canvas { display: block; width: 100%; height: auto; background: #06283d;
+           box-shadow: 0 0 42px rgba(0, 220, 255, .25); cursor: crosshair; }
+  #status { color: #bfefff; font-size: 14px; padding: 6px 10px; text-align: center; min-height: 18px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1280" height="480" tabindex="0"
+    aria-label="Abyssal Lantern, a deep-sea fishing game. Aim with mouse or arrow keys, hold and release Space to cast, press Space when the bite mark appears to hook, then hold and release to reel while keeping tension in the green zone. Keys 1 to 4 buy shop upgrades, P pauses, H shows help, M mutes, R restarts."></canvas>
+  <div id="status" role="status" aria-live="polite">Aim, then hold SPACE to charge your cast.</div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

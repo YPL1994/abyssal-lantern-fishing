@@ -3,7 +3,7 @@
 // Deterministic from the seeded RNG; shot presets freeze rich scenes for
 // screenshots (?shot=cover|reel|catch|shop&seed=20261213).
 
-import { CASTS_PER_DAY, GOAL_COINS, ORDER_KINDS, PANEL_X, SURFACE_Y, TIDES, UPGRADES, WEATHERS, upgradeCost, zoneForPower } from './config.js';
+import { BAITS, CASTS_PER_DAY, GOAL_COINS, ORDER_KINDS, PANEL_X, SURFACE_Y, TIDES, UPGRADES, WEATHERS, upgradeCost, zoneForPower } from './config.js';
 import { Rng } from './random.js';
 import { rollCatch, rollSpecies, speciesById } from './species.js';
 import { distToSegment, makeWorld, updateWorld } from './world.js';
@@ -57,6 +57,10 @@ export class Game {
     this.won = false;
     this.endReason = '';
     this.shopRects = [];
+    this.baitRects = [];
+    this.bait = BAITS[0];               // Q/W/E pick before each cast
+    this.streak = 0;                    // consecutive landed catches
+    this.streakBonus = 0;               // coins the multiplier added last catch
     this.reelTickTimer = 0;
     this.status('Aim with mouse or arrow keys, then hold SPACE to charge your cast.');
   }
@@ -102,6 +106,19 @@ export class Game {
     if (this.phase === 'charge') this.cast();
     else if (this.phase === 'reel' && this.hooked) this.hooked.reeling = false;
   }
+
+  // Bait pick (Q/W/E or click): only between casts, bends the next roll.
+  selectBait(id) {
+    if (this.phase !== 'aim') { this.say('Pick bait between casts (Q/W/E).'); return; }
+    const bait = BAITS.find((b) => b.id === id);
+    if (!bait) return;
+    this.bait = bait;
+    this.sound.buy();
+    this.say(`${bait.name}: ${bait.desc}, ${bait.sub}.`);
+  }
+
+  // Streak multiplier on fish value: +10% per consecutive catch, cap x1.5.
+  streakMult() { return 1 + Math.min(5, this.streak) * 0.1; }
 
   buy(id) {
     if (this.phase !== 'aim') { this.say('Shop is open between casts.'); return; }
@@ -185,9 +202,9 @@ export class Game {
     // Weather moves bite speed; a drained lantern (low battery) bites slower
     // and draws plainer fish — the catch-drains-battery twist bites back.
     const dim = this.batteryFrac() < 0.25 ? 1.45 : 1;
-    this.biteTimer = this.rng.range(1.6, 4.2) * (1 - bait * 0.13) * this.weather.bite * this.tide().bite * dim;
+    this.biteTimer = this.rng.range(1.6, 4.2) * (1 - bait * 0.13) * this.bait.bite * this.weather.bite * this.tide().bite * dim;
     const glow = this.batteryFrac() < 0.25 ? 0 : this.upgrades.lantern + this.tide().rare;
-    this.pendingSpecies = rollSpecies(this.rng, this.castZone.id, glow);
+    this.pendingSpecies = rollSpecies(this.rng, this.castZone.id, glow, this.bait, this.codex);
     this.status('The lure glows in the dark. Wait for the bite…');
   }
 
@@ -249,6 +266,14 @@ export class Game {
     this.newSpecies = !this.codex.has(h.species.id);
     this.codex.add(h.species.id);
     this.orderBonus = this.checkOrders(h.species, h.catch, this.newSpecies);
+    // Streak multiplier pays on the fish value (orders pay flat on top);
+    // the counted log value is the multiplied value, bonus named apart.
+    const mult = this.streakMult();
+    this.streakBonus = Math.round(h.catch.value * (mult - 1));
+    h.catch = { ...h.catch, value: h.catch.value + this.streakBonus };
+    this.lastCatch = h.catch;
+    this.log[this.log.length - 1] = h.catch;
+    this.streak += 1;
     this.coins += h.catch.value + this.orderBonus;
     this.totalValue += h.catch.value + this.orderBonus;
     this.hooked = null;
@@ -259,6 +284,7 @@ export class Game {
   }
 
   loseFish(reason) {
+    this.streak = 0;                    // snap/escape breaks the streak
     const name = this.hooked ? this.hooked.species.name : 'fish';
     this.hooked = null;
     this.lure = null;
@@ -333,6 +359,7 @@ export class Game {
     } else if (this.phase === 'bite') {
       this.biteWindow -= dt;
       if (this.biteWindow <= 0) {
+        this.streak = 0;                // a stolen bait breaks the streak
         this.say('Too slow — it stole the bait!');
         this.sound.escape();
         this.biteFish = null;
@@ -443,6 +470,9 @@ export class Game {
       ];
       this.orderBonus = 150;
       this.newSpecies = true;
+      this.bait = BAITS[0];             // GLOW SHRIMP picked in every shot
+      this.streak = 4;                  // x1.4 streak on the next catch
+      this.streakBonus = 62;
     };
 
     if (shot === 'cover') {
@@ -489,7 +519,7 @@ export class Game {
       const species = speciesById('lantern-leviathan');
       // Legendary silhouette cruising the MIDNIGHT band, clear of the
       // cast-power meter along the bottom edge.
-      this.biteFish = { species, x: 615, y: 498, dir: -1, scale: 0.82 };
+      this.biteFish = { species, x: 615, y: 462, dir: -1, scale: 0.82 };
     }
     this.status(`Screenshot scene: ${shot}.`);
   }

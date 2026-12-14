@@ -47,6 +47,13 @@ canvas.addEventListener('mousedown', (event) => {
   canvas.focus();
   sound.ensure();
   const pos = canvasPos(event);
+  const baitHit = (game.baitRects || []).find(
+    (r) => pos.x >= r.x && pos.x <= r.x + r.w && pos.y >= r.y && pos.y <= r.y + r.h,
+  );
+  if (baitHit && game.phase === 'aim') {
+    game.selectBait(baitHit.id);
+    return;
+  }
   const shopHit = game.shopRects.find(
     (r) => pos.x >= r.x && pos.x <= r.x + r.w && pos.y >= r.y && pos.y <= r.y + r.h,
   );
@@ -69,6 +76,9 @@ window.addEventListener('keydown', (event) => {
   if (key === ' ') game.press();
   else if (key === 'arrowleft' || key === 'a') game.nudgeAim(-0.07);
   else if (key === 'arrowright' || key === 'd') game.nudgeAim(0.07);
+  else if (key === 'q') game.selectBait('glow');
+  else if (key === 'w') game.selectBait('blood');
+  else if (key === 'e') game.selectBait('silver');
   else if (key === '1') game.buy('line');
   else if (key === '2') game.buy('reel');
   else if (key === '3') game.buy('lantern');

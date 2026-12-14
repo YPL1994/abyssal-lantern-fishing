@@ -3,7 +3,7 @@
 // The scene is composed for screenshots: dominant water, huge hooked fish,
 // thick glowing line, big tension meter, slim right ledger strip.
 
-import { W, H, PANEL_X, SURFACE_Y, ROD_TIP, ZONES, UPGRADES, upgradeCost, RARITY_STYLE, GOAL_COINS } from './config.js';
+import { W, H, PANEL_X, SURFACE_Y, ROD_TIP, ZONES, UPGRADES, BAITS, upgradeCost, RARITY_STYLE, GOAL_COINS } from './config.js';
 
 const FONT = '"Segoe UI", system-ui, sans-serif';
 
@@ -529,7 +529,7 @@ function drawPanel(ctx, state) {
 
 function drawHud(ctx, state) {
   outlined(ctx, 'ABYSSAL LANTERN', 492, 34, 38, '#ffe9a8');
-  text(ctx, '36 SPECIES · 4 ZONES · TIDE CLOCK · ORDERS · WEATHER', 492, 66, 14.5, '#bfefff', 'center', 900);
+  text(ctx, '36 SPECIES · 4 ZONES · 3 BAITS · ORDERS · STREAK x1.5', 492, 66, 14.5, '#bfefff', 'center', 900);
   // Tide-clock chip left of the weather chip: phase advances every cast.
   if (state.tide) {
     const tide = state.tide();
@@ -541,6 +541,15 @@ function drawHud(ctx, state) {
   ctx.fillStyle = 'rgba(2,18,38,0.72)'; rr(ctx, 806, 78, 160, 30, 9); ctx.fill();
   ctx.strokeStyle = '#2ee6c8'; ctx.lineWidth = 1.8; rr(ctx, 806, 78, 160, 30, 9); ctx.stroke();
   text(ctx, `${state.weather.icon} ${state.weather.name}`, 886, 93, 16, '#7dffce', 'center', 900);
+  // Bait + streak chip: the pre-cast pick and the multiplier it feeds.
+  if (state.bait) {
+    const label = `${state.bait.key} ${state.bait.name} · STREAK ${state.streak} · x${state.streakMult().toFixed(1)}`;
+    ctx.font = `900 15px ${FONT}`;
+    const cw = ctx.measureText(label).width + 30;
+    ctx.fillStyle = 'rgba(2,18,38,0.78)'; rr(ctx, 224, 140, cw, 32, 9); ctx.fill();
+    ctx.strokeStyle = state.bait.color; ctx.lineWidth = 2; rr(ctx, 224, 140, cw, 32, 9); ctx.stroke();
+    text(ctx, label, 224 + cw / 2, 156, 15, '#ffffff', 'center', 900);
+  }
   // Depth readout pill, top centre-right of the water.
   const depth = state.hooked ? Math.round(state.hooked.depth)
     : state.lure && state.phase !== 'aim' && state.phase !== 'charge'
@@ -557,6 +566,29 @@ function drawHud(ctx, state) {
     rr(ctx, 415 - w / 2, 88, w, 38, 10); ctx.fill();
     text(ctx, state.message, 415, 107, 19, '#ffffff', 'center', 900);
   }
+}
+
+// Three bait cards above the power meter (aim phase): the pre-cast decision,
+// each card naming its exact trade-off. Click or Q/W/E to pick.
+function drawBaitCards(ctx, state) {
+  state.baitRects = [];
+  if (state.phase !== 'aim' && state.phase !== 'charge') return;
+  const y = 556, w = 200, h = 58, gap = 10, x0 = 330;
+  text(ctx, 'PICK BAIT — Q / W / E', x0 + (w * 3 + gap * 2) / 2, y - 14, 15, '#ffe9a8', 'center', 900);
+  BAITS.forEach((bait, i) => {
+    const x = x0 + i * (w + gap);
+    const picked = state.bait && state.bait.id === bait.id;
+    ctx.fillStyle = picked ? 'rgba(6,42,64,0.96)' : 'rgba(2,18,38,0.78)';
+    rr(ctx, x, y, w, h, 11); ctx.fill();
+    ctx.strokeStyle = picked ? bait.color : 'rgba(160,200,230,0.4)';
+    ctx.lineWidth = picked ? 3.5 : 1.6; rr(ctx, x, y, w, h, 11); ctx.stroke();
+    ctx.fillStyle = bait.color; rr(ctx, x + 10, y + 10, 26, 26, 6); ctx.fill();
+    text(ctx, bait.key, x + 23, y + 23, 16, '#0a1626', 'center', 900);
+    text(ctx, bait.name, x + 44, y + 19, 16.5, '#ffffff', 'left', 900);
+    text(ctx, `${bait.desc} · ${bait.sub}`, x + 44, y + 41, 12.5, bait.color, 'left', 800);
+    if (picked) text(ctx, '✓', x + w - 14, y + 20, 20, bait.color, 'right', 900);
+    state.baitRects.push({ id: bait.id, x, y, w, h });
+  });
 }
 
 function drawPowerMeter(ctx, state) {
@@ -690,6 +722,7 @@ function drawCatchCard(ctx, state) {
   const extras = [
     state.newSpecies ? `★ NEW — codex ${state.codex.size}/36` : `codex ${state.codex.size}/36`,
     state.orderBonus > 0 ? `order +${state.orderBonus}` : null,
+    state.streakBonus > 0 ? `streak +${state.streakBonus}` : null,
     `🔋 ${Math.round(state.battery)}/${state.batteryMax()}`,
   ].filter(Boolean).join('  ·  ');
   text(ctx, extras, x + w / 2, y + 348, 16, '#ffd166', 'center', 900);
@@ -729,6 +762,8 @@ function drawHelp(ctx, state) {
         'Jellyfish touching your line raise tension',
         'Every catch drains the lantern battery — dim light bites slower',
         '36 species codex · harbour orders pay bonuses · weather shifts each cast',
+        'Pick bait Q/W/E: glow=rare+, blood=heavy, silver=new species, fast bite',
+        'Streak: consecutive catches pay +10% each, cap x1.5 — snap/escape resets',
         'Gear shop between casts: keys 1-6, 5 tiers · P pause · M mute · R restart',
         `Goal: earn ${GOAL_COINS} coins or land a legendary abyssal species`,
       ];
@@ -737,7 +772,7 @@ function drawHelp(ctx, state) {
   ctx.strokeStyle = '#57c8ff'; ctx.lineWidth = 3; rr(ctx, x, y, w, h, 18); ctx.stroke();
   lines.forEach((line, i) => {
     if (i === 0) outlined(ctx, line, x + w / 2, y + 56, 34, '#ffe9a8');
-    else if (line) text(ctx, line, x + w / 2, y + 108 + i * 40, 19, '#e8f6ff', 'center', 700);
+    else if (line) text(ctx, line, x + w / 2, y + 96 + i * 34, 18, '#e8f6ff', 'center', 700);
   });
 }
 
@@ -763,6 +798,7 @@ export function drawScene(ctx, state) {
   drawHooked(ctx, state);
   drawBite(ctx, state);
   drawHud(ctx, state);
+  drawBaitCards(ctx, state);
   drawPowerMeter(ctx, state);
   drawTensionMeter(ctx, state);
   drawPanel(ctx, state);

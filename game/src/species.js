@@ -96,15 +96,26 @@ export function speciesById(id) {
 
 const RARITY_WEIGHT = { common: 46, uncommon: 30, rare: 16, epic: 6, legendary: 2 };
 
-// Lantern upgrades tilt the odds toward rarer fish; bait is handled by the
-// bite timer in game.js. Returns a fresh catch record for one hooked fish.
-export function rollSpecies(rng, zoneId, lanternLevel) {
+// Lantern upgrades tilt the odds toward rarer fish. The chosen bait bends
+// the same weights its card promises: glow adds rareBoost lantern levels,
+// blood weights by mid-weight (heavy fish), silver multiplies species the
+// codex has not seen yet. Exported pure so tests can pin the trade-offs.
+export function speciesWeight(species, lanternLevel, bait, codex) {
+  const base = RARITY_WEIGHT[species.rarity];
+  let rareBoost = species.rarity === 'common' ? 1 : 1 + lanternLevel * 0.55;
+  // Glow shrimp draws RARE+ specifically (not uncommon): x2.6 at rareBoost 2.
+  if (bait && bait.rareBoost && ['rare', 'epic', 'legendary'].includes(species.rarity)) {
+    rareBoost *= 1 + bait.rareBoost * 0.8;
+  }
+  const midKg = (species.kg[0] + species.kg[1]) / 2;
+  const heavyBoost = bait && bait.heavyBoost ? 0.45 + Math.min(2.4, midKg / 6) : 1;
+  const newBoost = bait && bait.newBoost && codex && !codex.has(species.id) ? bait.newBoost : 1;
+  return base * rareBoost * heavyBoost * newBoost;
+}
+
+export function rollSpecies(rng, zoneId, lanternLevel, bait, codex) {
   const pool = speciesInZone(zoneId);
-  return rng.weighted(pool, (s) => {
-    const base = RARITY_WEIGHT[s.rarity];
-    const rareBoost = s.rarity === 'common' ? 1 : 1 + lanternLevel * 0.55;
-    return base * rareBoost;
-  });
+  return rng.weighted(pool, (s) => speciesWeight(s, lanternLevel, bait, codex));
 }
 
 export function rollCatch(rng, species) {

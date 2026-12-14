@@ -76,6 +76,19 @@ export const TIDES = [
   { id: 'night', name: 'NIGHT TIDE', icon: '🌙', bite: 1.05, rare: 2, sky: '#0a1e46', skyLow: '#14507e' },
 ];
 
+// Three baits, picked before every cast (Q/W/E or click the card). Each
+// bends a different number, so the pick is a real trade-off against the
+// live orders and codex: glow draws rare+ fish but bites slower, blood
+// draws heavy fish, silver bites fast and favours undiscovered species.
+export const BAITS = [
+  { id: 'glow', key: 'Q', name: 'GLOW SHRIMP', desc: 'RARE+ glow', sub: 'slower bite',
+    bite: 1.12, rareBoost: 2, heavyBoost: 0, newBoost: 0, color: '#d18cff' },
+  { id: 'blood', key: 'W', name: 'BLOODWORM', desc: 'HEAVY fish', sub: 'normal bite',
+    bite: 1.0, rareBoost: 0, heavyBoost: 1, newBoost: 0, color: '#ff5e5e' },
+  { id: 'silver', key: 'E', name: 'SILVER FRY', desc: 'NEW species', sub: 'fast bite',
+    bite: 0.68, rareBoost: 0, heavyBoost: 0, newBoost: 3, color: '#57c8ff' },
+];
+
 export function upgradeCost(upgrade, level) {
   return Math.round(upgrade.base * Math.pow(1.8, level));
 }

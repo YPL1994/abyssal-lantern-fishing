@@ -37,7 +37,20 @@ function outlined(ctx, str, x, y, size, color, align = 'center') {
 }
 
 // One fish, drawn facing `dir` (+1 right, -1 left), `size` = body length px.
+// Body proportions per pattern family, so species read by silhouette alone:
+// rays are wide flat wings, eels/ribbons long and thin, gulpers all jaw,
+// anglers round, leviathans long with a crest, fangs sleek and pointed.
+const SHAPES = {
+  ray:        { len: 1.12, hgt: 0.52, tail: 0.5 },
+  eel:        { len: 1.28, hgt: 0.55, tail: 0.7 },
+  ribbon:     { len: 1.30, hgt: 0.58, tail: 0.75 },
+  gulper:     { len: 0.96, hgt: 1.18, tail: 0.8 },
+  angler:     { len: 0.94, hgt: 1.12, tail: 0.85 },
+  leviathan:  { len: 1.22, hgt: 0.92, tail: 1.0 },
+  fangs:      { len: 1.14, hgt: 0.82, tail: 1.0 },
+};
 export function drawFish(ctx, species, x, y, size, dir, t, alpha = 1) {
+  const shape = SHAPES[species.pattern] || { len: 1, hgt: 1, tail: 1 };
   const wag = Math.sin(t * 7 + x * 0.02) * size * 0.07;
   ctx.save();
   ctx.globalAlpha = alpha;
@@ -51,14 +64,48 @@ export function drawFish(ctx, species, x, y, size, dir, t, alpha = 1) {
   ctx.fillStyle = halo;
   ctx.beginPath(); ctx.arc(0, 0, size * 0.95, 0, Math.PI * 2); ctx.fill();
 
-  // Tail.
+  // Tail (rays get a whip, eels a ribbon fin, others a fork).
   ctx.fillStyle = species.fin;
-  ctx.beginPath();
-  ctx.moveTo(-size * 0.36, 0);
-  ctx.lineTo(-size * 0.62, -size * 0.30 + wag);
-  ctx.lineTo(-size * 0.56, wag * 0.4);
-  ctx.lineTo(-size * 0.62, size * 0.30 + wag);
-  ctx.closePath(); ctx.fill();
+  if (species.pattern === 'ray') {
+    ctx.strokeStyle = species.fin; ctx.lineWidth = Math.max(2, size * 0.022); ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.4, 0);
+    ctx.quadraticCurveTo(-size * 0.75, wag, -size * 1.02, wag * 1.6 + size * 0.1);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.36 * shape.len, 0);
+    ctx.lineTo(-size * 0.62 * shape.len, (-size * 0.30 + wag) * shape.tail);
+    ctx.lineTo(-size * 0.56 * shape.len, wag * 0.4);
+    ctx.lineTo(-size * 0.62 * shape.len, (size * 0.30 + wag) * shape.tail);
+    ctx.closePath(); ctx.fill();
+  }
+  // Ray wings: two broad flaps beating slowly.
+  if (species.pattern === 'ray') {
+    const flap = Math.sin(t * 3.2 + x * 0.02) * size * 0.10;
+    ctx.fillStyle = species.fin;
+    for (const s of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.1, s * size * 0.05);
+      ctx.quadraticCurveTo(size * 0.25, s * (size * 0.42 + flap), size * 0.62, s * (size * 0.30 + flap));
+      ctx.quadraticCurveTo(size * 0.3, s * size * 0.10, -size * 0.1, s * size * 0.05);
+      ctx.fill();
+    }
+  }
+  // Leviathan crest spines + sailfin sail.
+  if (species.pattern === 'leviathan' || species.id === 'golden-sailfin') {
+    ctx.fillStyle = species.fin;
+    const n = species.pattern === 'leviathan' ? 6 : 1;
+    for (let i = 0; i < n; i++) {
+      const sx = -size * 0.3 + i * size * 0.13;
+      const tall = species.pattern === 'leviathan' ? size * (0.34 - Math.abs(i - 2.5) * 0.045) : size * 0.52;
+      ctx.beginPath();
+      ctx.moveTo(sx, -size * 0.16);
+      ctx.lineTo(sx + size * 0.06, -size * 0.16 - tall);
+      ctx.lineTo(sx + size * 0.13, -size * 0.16);
+      ctx.closePath(); ctx.fill();
+    }
+  }
 
   // Dorsal + pectoral fins.
   ctx.beginPath();
@@ -72,19 +119,28 @@ export function drawFish(ctx, species, x, y, size, dir, t, alpha = 1) {
   ctx.quadraticCurveTo(-size * 0.02, size * 0.16, size * 0.08, size * 0.14);
   ctx.fill();
 
-  // Body.
-  const grad = ctx.createLinearGradient(0, -size * 0.3, 0, size * 0.3);
+  // Body, stretched by the family shape.
+  const L = shape.len, Hg = shape.hgt;
+  const grad = ctx.createLinearGradient(0, -size * 0.3 * Hg, 0, size * 0.3 * Hg);
   grad.addColorStop(0, species.body);
-  grad.addColorStop(0.62, species.body);
+  grad.addColorStop(0.55, species.body);
   grad.addColorStop(1, species.belly);
   ctx.fillStyle = grad;
   ctx.beginPath();
-  ctx.moveTo(-size * 0.42, 0);
-  ctx.quadraticCurveTo(-size * 0.10, -size * 0.34, size * 0.28, -size * 0.22);
-  ctx.quadraticCurveTo(size * 0.52, -size * 0.08, size * 0.52, 0);
-  ctx.quadraticCurveTo(size * 0.52, size * 0.10, size * 0.28, size * 0.22);
-  ctx.quadraticCurveTo(-size * 0.10, size * 0.34, -size * 0.42, 0);
+  ctx.moveTo(-size * 0.42 * L, 0);
+  ctx.quadraticCurveTo(-size * 0.10 * L, -size * 0.34 * Hg, size * 0.28 * L, -size * 0.22 * Hg);
+  ctx.quadraticCurveTo(size * 0.52 * L, -size * 0.08 * Hg, size * 0.52 * L, 0);
+  ctx.quadraticCurveTo(size * 0.52 * L, size * 0.10 * Hg, size * 0.28 * L, size * 0.22 * Hg);
+  ctx.quadraticCurveTo(-size * 0.10 * L, size * 0.34 * Hg, -size * 0.42 * L, 0);
   ctx.fill();
+  // Gulper jaw pouch hanging under the head.
+  if (species.pattern === 'gulper') {
+    ctx.beginPath();
+    ctx.moveTo(size * 0.08, size * 0.18);
+    ctx.quadraticCurveTo(size * 0.34, size * 0.52, size * 0.52, size * 0.10);
+    ctx.quadraticCurveTo(size * 0.34, size * 0.26, size * 0.08, size * 0.18);
+    ctx.fill();
+  }
   ctx.lineWidth = Math.max(1.5, size * 0.016);
   ctx.strokeStyle = 'rgba(2,16,34,0.55)';
   ctx.stroke();
@@ -119,6 +175,19 @@ export function drawFish(ctx, species, x, y, size, dir, t, alpha = 1) {
     ctx.stroke();
   }
   ctx.restore();
+
+  // Wet sheen along the back + scale arcs, so bodies read round not flat.
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = Math.max(1.5, size * 0.02);
+  ctx.beginPath();
+  ctx.moveTo(-size * 0.3 * L, -size * 0.16 * Hg);
+  ctx.quadraticCurveTo(0, -size * 0.30 * Hg, size * 0.34 * L, -size * 0.14 * Hg);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(2,16,34,0.18)';
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.arc(-size * (0.18 - i * 0.16) * L, size * 0.02, size * 0.13 * Hg, -1.2, 1.2);
+    ctx.stroke();
+  }
 
   // Glowing lure stalk for angler/leviathan types.
   if (species.pattern === 'angler' || species.pattern === 'leviathan' || species.pattern === 'gulper') {
@@ -157,8 +226,10 @@ export function drawFish(ctx, species, x, y, size, dir, t, alpha = 1) {
 }
 
 function drawSkyAndVessel(ctx, state) {
+  const tide = state.tide ? state.tide() : null;
   const sky = ctx.createLinearGradient(0, 0, 0, SURFACE_Y);
-  sky.addColorStop(0, '#0a1e46'); sky.addColorStop(1, '#14507e');
+  sky.addColorStop(0, tide ? tide.sky : '#0a1e46');
+  sky.addColorStop(1, tide ? tide.skyLow : '#14507e');
   ctx.fillStyle = sky; ctx.fillRect(0, 0, PANEL_X, SURFACE_Y);
   // Stars + moon.
   ctx.fillStyle = '#dff6ff';
@@ -269,6 +340,38 @@ function drawWater(ctx, state) {
     ctx.moveTo(cx, cy); ctx.lineTo(cx + 9, cy - 13);
     ctx.stroke();
   }
+  // Kelp strands swaying up from the seabed + distant giant silhouettes.
+  ctx.strokeStyle = 'rgba(46,160,110,0.55)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  for (let i = 0; i < 9; i++) {
+    const kx = 70 + i * 108, swayK = Math.sin(state.t * 1.3 + i * 1.7) * 12;
+    ctx.beginPath();
+    ctx.moveTo(kx, 716);
+    ctx.quadraticCurveTo(kx + swayK, 660, kx + swayK * 1.6, 606 + (i % 3) * 22);
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(4,20,44,0.35)';
+  for (const [sx, sy, ss, sd] of [[820, 330, 150, -1], [180, 520, 190, 1], [760, 620, 230, -1]]) {
+    ctx.save(); ctx.translate(sx + Math.sin(state.t * 0.24 + sy) * 16, sy); ctx.scale(sd, 1);
+    ctx.beginPath();
+    ctx.moveTo(-ss * 0.5, 0);
+    ctx.quadraticCurveTo(0, -ss * 0.30, ss * 0.5, 0);
+    ctx.quadraticCurveTo(0, ss * 0.30, -ss * 0.5, 0);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-ss * 0.42, 0); ctx.lineTo(-ss * 0.66, -ss * 0.24); ctx.lineTo(-ss * 0.66, ss * 0.24);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  // Lantern light cone raking down from the vessel into the water.
+  const cone = ctx.createLinearGradient(196, SURFACE_Y, 520, 560);
+  cone.addColorStop(0, `rgba(255,214,110,${0.10 + state.batteryFrac() * 0.13})`);
+  cone.addColorStop(1, 'rgba(255,214,110,0)');
+  ctx.fillStyle = cone;
+  ctx.beginPath();
+  ctx.moveTo(176, SURFACE_Y); ctx.lineTo(222, SURFACE_Y);
+  ctx.lineTo(640, 580); ctx.lineTo(300, 580);
+  ctx.closePath(); ctx.fill();
+
   // Particles + bubbles.
   for (const p of state.world.particles) {
     ctx.globalAlpha = 0.35 + 0.4 * (0.5 + 0.5 * Math.sin(state.t * 2 + p.phase));
@@ -426,7 +529,14 @@ function drawPanel(ctx, state) {
 
 function drawHud(ctx, state) {
   outlined(ctx, 'ABYSSAL LANTERN', 492, 34, 38, '#ffe9a8');
-  text(ctx, '36 SPECIES · 4 ZONES · ORDERS · WEATHER · BATTERY', 492, 66, 14.5, '#bfefff', 'center', 900);
+  text(ctx, '36 SPECIES · 4 ZONES · TIDE CLOCK · ORDERS · WEATHER', 492, 66, 14.5, '#bfefff', 'center', 900);
+  // Tide-clock chip left of the weather chip: phase advances every cast.
+  if (state.tide) {
+    const tide = state.tide();
+    ctx.fillStyle = 'rgba(2,18,38,0.72)'; rr(ctx, 634, 78, 164, 30, 9); ctx.fill();
+    ctx.strokeStyle = '#ffc93c'; ctx.lineWidth = 1.8; rr(ctx, 634, 78, 164, 30, 9); ctx.stroke();
+    text(ctx, `${tide.icon} ${tide.name}`, 716, 93, 15, '#ffe9a8', 'center', 900);
+  }
   // Weather/current chip for this cast (bite + drift + tension effects).
   ctx.fillStyle = 'rgba(2,18,38,0.72)'; rr(ctx, 806, 78, 160, 30, 9); ctx.fill();
   ctx.strokeStyle = '#2ee6c8'; ctx.lineWidth = 1.8; rr(ctx, 806, 78, 160, 30, 9); ctx.stroke();
@@ -442,9 +552,10 @@ function drawHud(ctx, state) {
   }
   if (state.message) {
     ctx.fillStyle = 'rgba(2,18,38,0.78)';
-    const w = Math.min(700, 30 + state.message.length * 11);
-    rr(ctx, 492 - w / 2, 88, w, 38, 10); ctx.fill();
-    text(ctx, state.message, 492, 107, 19, '#ffffff', 'center', 900);
+    ctx.font = `900 19px ${FONT}`;
+    const w = Math.min(620, ctx.measureText(state.message).width + 36);
+    rr(ctx, 415 - w / 2, 88, w, 38, 10); ctx.fill();
+    text(ctx, state.message, 415, 107, 19, '#ffffff', 'center', 900);
   }
 }
 
@@ -550,8 +661,29 @@ function drawCatchCard(ctx, state) {
   ctx.fillStyle = 'rgba(6,32,58,0.96)'; rr(ctx, x, y, w, h, 18); ctx.fill();
   ctx.strokeStyle = style.color; ctx.lineWidth = 4; rr(ctx, x, y, w, h, 18); ctx.stroke();
   outlined(ctx, c.rarity === 'legendary' ? 'LEGENDARY CATCH!' : 'CAUGHT!', x + w / 2, y + 50, 40, '#ffe9a8');
+  // Starburst rays + coin burst behind the fish: the catch lands with weight.
+  ctx.save();
+  ctx.translate(x + w / 2, y + 168);
+  ctx.fillStyle = 'rgba(255,201,60,0.13)';
+  for (let i = 0; i < 12; i++) {
+    ctx.rotate(Math.PI / 6);
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(196, -17); ctx.lineTo(196, 17);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2 + 0.4;
+    const cx = x + w / 2 + Math.cos(a) * (168 + (i % 3) * 26);
+    const cy = y + 160 + Math.sin(a) * (70 + (i % 2) * 16);
+    ctx.fillStyle = '#ffc93c';
+    ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#c98a00'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.stroke();
+    text(ctx, '¢', cx, cy + 1, 13, '#7a5200', 'center', 900);
+  }
   const species = state.lastCatchSpecies;
-  if (species) drawFish(ctx, species, x + w / 2, y + 168, 224, 1, state.t);
+  if (species) drawFish(ctx, species, x + w / 2, y + 168, 244, 1, state.t);
   text(ctx, c.name, x + w / 2, y + 252, 29, style.color, 'center', 900);
   text(ctx, `${style.label} · ${c.kg} kg · +${c.value} coins`, x + w / 2, y + 292, 22, '#ffffff', 'center', 800);
   text(ctx, `Catch #${state.log.length} counted · day total ${state.totalValue}`, x + w / 2, y + 324, 17, '#9fd8f5', 'center', 700);
@@ -589,7 +721,8 @@ function drawHelp(ctx, state) {
         'HOW TO FISH',
         'Aim Left/Right / mouse · hold SPACE to charge, release to cast',
         'Deeper power = deeper zone = rarer, richer fish',
-        'When ! flashes, press SPACE to hook',
+        'When ! flashes, press SPACE fast — PERFECT HOOK stuns the fish',
+        'Tide clock advances per cast: dawn/dusk feed fast, night draws rarer fish',
         'Hold to reel, release to ease — keep tension GREEN',
         '⚠ SURGE spikes tension: ease off or the line snaps',
         'Too much slack and the fish escapes',

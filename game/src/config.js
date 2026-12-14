@@ -66,6 +66,16 @@ export const ORDER_KINDS = [
   { id: 'epic',    label: 'Land an EPIC+ fish',   bonus: 260 },
 ];
 
+// Tide clock: the expedition day advances one phase per cast. Dawn and
+// dusk feed fast, night makes the lantern draw rarer fish, day is plain —
+// spots AND times matter, and the HUD chip + sky tint show the phase.
+export const TIDES = [
+  { id: 'dawn',  name: 'DAWN TIDE',  icon: '🌅', bite: 0.82, rare: 1, sky: '#3a2a5e', skyLow: '#c25e3a' },
+  { id: 'day',   name: 'DAY TIDE',   icon: '☀',  bite: 1.0,  rare: 0, sky: '#14507e', skyLow: '#2ea8d8' },
+  { id: 'dusk',  name: 'DUSK TIDE',  icon: '🌇', bite: 0.85, rare: 1, sky: '#2c1a5e', skyLow: '#8a3d6e' },
+  { id: 'night', name: 'NIGHT TIDE', icon: '🌙', bite: 1.05, rare: 2, sky: '#0a1e46', skyLow: '#14507e' },
+];
+
 export function upgradeCost(upgrade, level) {
   return Math.round(upgrade.base * Math.pow(1.8, level));
 }

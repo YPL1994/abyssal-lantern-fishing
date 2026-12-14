@@ -1,4 +1,4 @@
-# ABYSSAL LANTERN — 36 Species, 4 Depth Zones, Orders, Weather & Lantern-Battery Fishing
+# ABYSSAL LANTERN — 36 Species, 4 Depth Zones, Tide Clock, Orders, Weather & Lantern-Battery Fishing
 
 [![make.fun · best-fishing-game-20261213-1200](https://make.fun/badge/best-fishing-game-20261213-1200.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 [![rank](https://make.fun/badge/best-fishing-game-20261213-1200/YPL1994/abyssal-lantern-fishing/rank.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
@@ -6,7 +6,8 @@
 
 A complete deep-sea fishing game in plain static files: a lantern-lit research
 vessel, a glowing line through four labeled depth zones, **36 original species
-with a discovery codex**, a tension-reel fight, **per-cast weather and
+with a discovery codex**, a tension-reel fight, **a tide clock that advances every cast** (dawn/day/dusk/night
+change bite speed and how rare the lantern draws), **per-cast weather and
 currents**, **three live harbour orders** paying bonuses, a **lantern battery
 every catch drains** (dim light bites slower and draws plainer fish), a
 counted catch log, and a **six-line, five-tier gear shop** between casts.
@@ -25,7 +26,8 @@ more valuable fish, but they fight harder and your line can snap.
    More power = deeper zone: SUNLIT 0–200 m, TWILIGHT 200–1000 m,
    MIDNIGHT 1000–4000 m, ABYSSAL 4000 m+.
 3. The lure sinks and drifts. When a fish bites, a big **!** flashes —
-   press SPACE / click to **hook** it.
+   press SPACE / click to **hook** it. Timing is graded: a **PERFECT HOOK**
+   in the first beat stuns the fish (less stamina), a late hook fights full.
 4. **Reel fight:** hold to reel (fish rises, tension climbs), release to ease.
    Keep the tension needle in the **green zone** to drain the fish's stamina.
    Surges are telegraphed with a warning arrow and spike tension — ease off!
@@ -53,8 +55,14 @@ more valuable fish, but they fight harder and your line can snap.
   heavy/new-species/epic contracts) pay bonuses, raised by sonar tiers.
 - Lantern battery: every landed catch drains charge (deeper/harder = more);
   below 25% bites slow and rare fish stop glowing in — battery tiers refill.
+- Tide clock: dawn/day/dusk/night advance per cast — dawn and dusk feed
+  fast, night makes the lantern draw rarer fish; sky tint + HUD chip show it.
 - Weather per cast (calm/breeze/current/storm/fog) shifts bite speed, lure
   drift and fight tension, shown on a HUD chip.
+- Species read by silhouette: rays beat wide wings, eels and ribbons run
+  long and thin, gulpers are all jaw, anglers round with a lure, leviathans
+  carry a crest of spines; kelp, distant giants and a lantern light cone
+  fill the water.
 - Gear shop: 6 lines x 5 tiers (line, reel, lantern, bait, battery, sonar).
 - Expedition goal, win screen, end-of-day summary, restart.
 - Procedural WebAudio sounds (cast, splash, bite, reel clicks, catch chime);

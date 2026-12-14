@@ -3,7 +3,7 @@
 // Deterministic from the seeded RNG; shot presets freeze rich scenes for
 // screenshots (?shot=cover|reel|catch|shop&seed=20261213).
 
-import { CASTS_PER_DAY, GOAL_COINS, ORDER_KINDS, PANEL_X, SURFACE_Y, UPGRADES, WEATHERS, upgradeCost, zoneForPower } from './config.js';
+import { CASTS_PER_DAY, GOAL_COINS, ORDER_KINDS, PANEL_X, SURFACE_Y, TIDES, UPGRADES, WEATHERS, upgradeCost, zoneForPower } from './config.js';
 import { Rng } from './random.js';
 import { rollCatch, rollSpecies, speciesById } from './species.js';
 import { distToSegment, makeWorld, updateWorld } from './world.js';
@@ -43,6 +43,8 @@ export class Game {
     this.codex = new Set();
     this.newSpecies = false;
     this.weather = WEATHERS[0];
+    this.tideIndex = 3;                   // expedition starts at night tide
+    this.hookGrade = '';                  // PERFECT / GOOD timing grade
     this.orders = [0, 1, 3].map((i) => ({ ...ORDER_KINDS[i], done: false }));
     this.orderBonus = 0;
     this.lastCatch = null;
@@ -161,8 +163,11 @@ export class Game {
   }
 
   // ---- cast flow ----
+  tide() { return TIDES[this.tideIndex % TIDES.length]; }
+
   cast() {
     this.castsLeft -= 1;
+    this.tideIndex += 1;                  // every cast advances the tide clock
     this.weather = this.rng.pick(WEATHERS);
     this.castZone = zoneForPower(this.power);
     const targetX = 360 + this.aim * 520;
@@ -180,8 +185,8 @@ export class Game {
     // Weather moves bite speed; a drained lantern (low battery) bites slower
     // and draws plainer fish — the catch-drains-battery twist bites back.
     const dim = this.batteryFrac() < 0.25 ? 1.45 : 1;
-    this.biteTimer = this.rng.range(1.6, 4.2) * (1 - bait * 0.13) * this.weather.bite * dim;
-    const glow = this.batteryFrac() < 0.25 ? 0 : this.upgrades.lantern;
+    this.biteTimer = this.rng.range(1.6, 4.2) * (1 - bait * 0.13) * this.weather.bite * this.tide().bite * dim;
+    const glow = this.batteryFrac() < 0.25 ? 0 : this.upgrades.lantern + this.tide().rare;
     this.pendingSpecies = rollSpecies(this.rng, this.castZone.id, glow);
     this.status('The lure glows in the dark. Wait for the bite…');
   }
@@ -203,7 +208,11 @@ export class Game {
   hookFish() {
     const species = this.pendingSpecies;
     const caught = rollCatch(this.rng, species);
-    const maxStamina = 60 + species.fight * 55;
+    // Timing grade: hooking in the first beat of the bite window stuns the
+    // fish (less stamina); a late hook starts at full fight. Read, don't mash.
+    this.hookGrade = this.biteWindow > 0.95 ? 'PERFECT HOOK!' : this.biteWindow > 0.55 ? 'GOOD HOOK' : 'LATE HOOK';
+    const stun = this.hookGrade === 'PERFECT HOOK!' ? 0.72 : this.hookGrade === 'GOOD HOOK' ? 0.9 : 1;
+    const maxStamina = (60 + species.fight * 55) * stun;
     this.hooked = {
       species,
       catch: caught,
@@ -225,7 +234,7 @@ export class Game {
     this.biteFish = null;
     this.phase = 'reel';
     this.sound.hook();
-    this.say(`Hooked a ${species.name}! Hold to reel — keep tension GREEN!`);
+    this.say(`${this.hookGrade} ${species.name}! Hold to reel — keep tension GREEN!`);
   }
 
   landFish() {
@@ -425,6 +434,8 @@ export class Game {
         'dusk-lanternfish', 'violet-hatchetfish', 'moon-jelly-eel', 'aurora-ribbonfish',
         'ember-angler', 'glass-viperfish', 'starfall-oarfish', 'nebula-manta']);
       this.weather = WEATHERS[2];               // CURRENT
+      this.tideIndex = 2;                       // DUSK TIDE in every shot
+      this.hookGrade = 'PERFECT HOOK!';
       this.orders = [
         { ...ORDER_KINDS[0], done: true },
         { ...ORDER_KINDS[1], done: false },
@@ -445,7 +456,7 @@ export class Game {
         stamina: 62, maxStamina: 140, tension: 51, reeling: true,
         surge: 'none', surgeTimer: 9, snapTimer: 0, slackTimer: 0, jellyTimer: 9,
       };
-      this.message = 'REEL! Keep tension GREEN!';
+      this.message = 'PERFECT HOOK! Keep tension GREEN!';
       this.messageTimer = 99;
     } else if (shot === 'reel') {
       // Bite moment in the TWILIGHT zone.
